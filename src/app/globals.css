@@ -10,3 +10,4 @@
 @media(max-width:760px){.hero-art{display:none}}
 @media(max-width:480px){.archetype .sprites{width:58px}.archetype .sprites img{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.request-status{margin:0 0 18px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:12px;line-height:1.6}.request-status button,.pending-request button{border:0;background:transparent;color:var(--green);text-decoration:underline;padding:4px;font-weight:700}.pending-request{font-size:12px;line-height:1.6}.clear-search{border:0;background:transparent;color:var(--muted);display:flex;padding:4px}.search-field input{min-width:0}

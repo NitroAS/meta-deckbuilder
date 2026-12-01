@@ -1,10 +1,14 @@
-import test from "node:test";
+import test, { after, mock } from "node:test";
+import rulesCatalog from "../data/card-rules.json";
 import assert from "node:assert/strict";
 import snapshot from "../data/snapshot.json";
 import { isGenerated, isMeta, normalizeSearch, requestJson } from "./client-data";
 import { adaptDeck, normalizeField, recommendArchetypes } from "./meta-adaptation";
 import matchupData from "../data/matchups-snapshot.json";
 import type { Deck } from "./types";
+
+mock.timers.enable({ apis: ["Date"], now: Date.parse(rulesCatalog.checkedAt) + 1000 });
+after(() => mock.timers.reset());
 
 test("search tolerates surrounding whitespace, accents, and punctuation", () => {
   assert.equal(normalizeSearch("  Gárdevoir—EX  "), normalizeSearch("Gardevoir ex"));

@@ -1,8 +1,14 @@
-import { test } from "node:test";
+import { after, mock, test } from "node:test";
+import rulesCatalog from "../data/card-rules.json";
 import assert from "node:assert/strict";
 import snapshot from "../data/snapshot.json";
 import matchupSnapshot from "../data/matchups-snapshot.json";
 import adaptationFixture from "../data/adaptation-fixture.json";
+
+// Exercise the archived published lists as of their verified legality catalog,
+// not the wall clock on a future CI run after its 24-hour lifetime expires.
+mock.timers.enable({ apis: ["Date"], now: Date.parse(rulesCatalog.checkedAt) + 1000 });
+after(() => mock.timers.reset());
 import { adaptDeck, normalizeField, recommendArchetypes, supportedRecommendations } from "./meta-adaptation";
 import { countCards, validateDeck } from "./decks";
 import { parseMatchups, parseTournaments } from "./matchups";

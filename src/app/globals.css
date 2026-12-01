@@ -88,8 +88,13 @@
 
 @media (max-width: 760px) and (max-height: 700px) {
   /* Leave the generate action clear of bottom navigation at the shortcut. */
-  #generator .panel-intro { margin-bottom: 18px; }
-  #generator .preference-label { margin-top: 20px; }
-  #generator .mode-option { padding: 12px; }
-  #generator .generate-button { margin-top: 18px; }
+  #generator { padding: 20px; }
+  #generator .panel-topline { margin-bottom: 8px; }
+  #generator .mini-flask { width: 20px; height: 20px; }
+  #generator .mini-flask svg { width: 15px; height: 15px; }
+  #generator .panel-intro { margin-bottom: 12px; }
+  #generator .preference-label { margin-top: 16px; }
+  #generator .mode-options { gap: 6px; }
+  #generator .mode-option { padding: 10px 12px; }
+  #generator .generate-button { margin-top: 14px; }
 }

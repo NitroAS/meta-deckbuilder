@@ -1,6 +1,7 @@
 import snapshot from "@/data/snapshot.json";
 import { fetchDecks, fetchMeta } from "./limitless";
 import type { Deck, Meta } from "./types";
+import { enrichDecks } from "./card-catalog-server";
 export const initialMeta = snapshot.meta as Meta;
 export async function getMeta(): Promise<Meta> {
   try { return await fetchMeta(); }
@@ -11,6 +12,8 @@ export async function getDecks(id: string) {
     const decks = await fetchDecks(id);
     if (decks.length) return { decks, stale: false, fetchedAt: new Date().toISOString() };
   } catch { /* A dated snapshot is preferable to fabricated results. */ }
-  const decks = (snapshot.decks as Record<string, Deck[]>)[id] ?? [];
+  let decks = (snapshot.decks as Record<string, Deck[]>)[id] ?? [];
+  try { decks = await enrichDecks(decks); }
+  catch { /* Only still-fresh bundled rules can pass validation while offline. */ }
   return { decks, stale: true, fetchedAt: snapshot.meta.fetchedAt };
 }

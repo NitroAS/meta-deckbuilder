@@ -1,6 +1,7 @@
 import { load } from "cheerio";
 import type { Archetype, Card, Deck, Meta, Source } from "./types";
 import { validateDeck } from "./decks";
+import { enrichDecks } from "./card-catalog-server";
 export const origin = "https://limitlesstcg.com";
 export const metaPath = "/decks?time=1months&format=standard&division=ma";
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -69,5 +70,6 @@ export async function fetchDecks(id: string): Promise<Deck[]> {
     return true;
   }).slice(0, 8);
   const results = await Promise.allSettled(unique.map(async source => ({ ...source, cards: parseCards(await read(`/decks/list/${source.id}`)) })));
-  return results.flatMap(result => result.status === "fulfilled" && validateDeck(result.value.cards).length === 0 ? [result.value] : []);
+  const decks = await enrichDecks(results.flatMap(result => result.status === "fulfilled" ? [result.value] : []));
+  return decks.filter(deck => validateDeck(deck.cards).length === 0);
 }

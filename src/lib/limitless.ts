@@ -4,6 +4,8 @@ import { validateDeck } from "./decks";
 import { enrichDecks } from "./card-catalog-server";
 export const origin = "https://limitlesstcg.com";
 export const metaPath = "/decks?time=1months&format=standard&division=ma";
+// Plus the ranking's10s deadline, stays below the client's35s generation limit.
+export const deckFetchBudget = 22000;
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 export function parseMeta(html: string): Archetype[] {
   const $ = load(html);
@@ -51,8 +53,9 @@ export function parseCards(html: string): Card[] {
   });
   return cards;
 }
-async function read(path: string) {
-  const response = await fetch(origin + path, { signal: AbortSignal.timeout(10000), next: { revalidate: 3600 }, headers: { "User-Agent": "MetaLab/1.0 (Pokemon TCG deck reference)" } });
+async function read(path: string, signal?: AbortSignal) {
+  const timeout = AbortSignal.timeout(10000);
+  const response = await fetch(origin + path, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout, next: { revalidate: 3600 }, headers: { "User-Agent": "MetaLab/1.0 (Pokemon TCG deck reference)" } });
   if (!response.ok) throw new Error(`Limitless indisponível (${response.status}).`);
   return response.text();
 }
@@ -78,10 +81,10 @@ export function selectSources(sources: Source[], now = Date.now()): Source[] {
     return true;
   }).slice(0, 8);
 }
-export async function fetchDecks(id: string): Promise<Deck[]> {
-  const sources = parseResults(await read(`/decks/${id}/results?time=1months&format=standard&division=ma`));
+export async function fetchDecks(id: string, signal = AbortSignal.timeout(deckFetchBudget)): Promise<Deck[]> {
+  const sources = parseResults(await read(`/decks/${id}/results?time=1months&format=standard&division=ma`, signal));
   const unique = selectSources(sources);
-  const results = await Promise.allSettled(unique.map(async source => ({ ...source, cards: parseCards(await read(`/decks/list/${source.id}`)) })));
-  const decks = await enrichDecks(results.flatMap(result => result.status === "fulfilled" ? [result.value] : []));
+  const results = await Promise.allSettled(unique.map(async source => ({ ...source, cards: parseCards(await read(`/decks/list/${source.id}`, signal)) })));
+  const decks = await enrichDecks(results.flatMap(result => result.status === "fulfilled" ? [result.value] : []), signal);
   return decks.filter(deck => validateDeck(deck.cards).length === 0);
 }

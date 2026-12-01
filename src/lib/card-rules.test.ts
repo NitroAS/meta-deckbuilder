@@ -82,3 +82,10 @@ test("card database parsing distinguishes Basic Energy, evolutions, and internat
   assert.equal(parseCardRules("HTML drift", labels, checkedAt).size, 0);
   assert.deepEqual([...parseRuleNames('<table class="card-list"><tr><td>A</td><td>1</td><td>Stamp</td></tr></table>')], ["Stamp"]);
 });
+test("an expired overall deadline aborts metadata refresh instead of renewing stale rules", async t => {
+  t.mock.method(globalThis, "fetch", async (_url: string, options: RequestInit) => {
+    assert.equal(options.signal?.aborted, true);
+    throw options.signal!.reason;
+  });
+  await assert.rejects(enrichCards([{ ...card("Expired", 1), rules: undefined }], AbortSignal.abort()), /abort/i);
+});

@@ -27,7 +27,7 @@ O share é a **participação nos pontos de torneio**, não taxa de vitória nem
 
 Para cada arquétipo, são analisadas até 8 listas **únicas** com as melhores colocações em resultados Standard Masters dos últimos 30 dias (dias UTC, incluindo hoje). Standard japonês é excluído explicitamente. A ordenação por colocação e depois data ocorre **antes** da deduplicação e do limite: IDs de lista compartilhados preservam a melhor colocação, com desempate pelo resultado mais recente. Assim, um resultado vencedor mais antigo não é descartado só porque há oito listas no torneio mais recente. A amostra limitada e orientada a resultados não representa a frequência de uso, todos os jogadores nem todos os torneios; colocações de eventos diferentes não medem a mesma dificuldade.
 
-**Mais consistente:** por nome, calcula a quantidade média de cada carta na amostra e escolhe a lista publicada com a menor soma das distâncias absolutas para essas médias. Empate favorece a melhor colocação. Não cria uma lista híbrida nem usa IA.
+**Lista representativa:** por nome, calcula a quantidade média de cada carta na amostra e escolhe a lista publicada com a menor soma das distâncias absolutas para essas médias. Empate favorece a melhor colocação. Não cria uma lista híbrida nem usa IA.
 
 **Melhor resultado:** menor colocação da amostra, com desempate pela data mais recente. **Explorar variações:** percorre as listas únicas ordenadas por representatividade; sem variantes, repete a única opção.
 

@@ -37,7 +37,10 @@ export function parseMatchups(data: unknown, from: string, source: string): Matc
   return envelope.message.decks.flatMap((row: { id: string; wins: number; losses: number; ties: number }) => {
     if (![row.wins, row.losses, row.ties].every(n => Number.isSafeInteger(n) && n >= 0)) return [];
     const to = Object.entries(matchupFamilies).find(([, aliases]) => aliases.includes(row.id))?.[0];
-    return to ? [{ from, to, wins: row.wins, losses: row.losses, ties: row.ties, sources: [source] }] : [];
+    // Exact mirrors contain both players' records. Count each paired game once
+    // for sample size/prior confidence, preserving the per-player outcome rate.
+    const factor = row.id === matchupFamilies[from]?.[0] ? 0.5 : 1;
+    return to ? [{ from, to, wins: row.wins * factor, losses: row.losses * factor, ties: row.ties * factor, sources: [source] }] : [];
   });
 }
 

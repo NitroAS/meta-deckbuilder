@@ -55,6 +55,17 @@ test("event discovery excludes unfinished, future and old tournaments", () => {
   assert.deepEqual(parseTournaments(html, Date.parse("2026-12-01T00:00:00Z")).map(e => e.name), ["Recent"]);
 });
 
+test("exact mirrors count paired games once, but same-family different variants do not", () => {
+  const rows = parseMatchups({ ok: true, message: { decks: [
+    { id: "dragapult-ex", wins: 5, losses: 5, ties: 0 },
+    { id: "dragapult-dudunsparce", wins: 6, losses: 4, ties: 2 },
+  ] } }, "284", "source");
+  assert.equal(rows[0].wins + rows[0].losses + rows[0].ties, 5);
+  assert.equal(rows[1].wins + rows[1].losses + rows[1].ties, 12);
+  const result = recommendArchetypes(archetypes, normalizeField(archetypes, { "284": 100 }), { ...data, records: [rows[0]] }).find(r => r.id === "284")!;
+  assert.equal(result.coverage, 0); assert.equal(result.matchups[0].matches, 5);
+});
+
 test("a heavy Basic Box field can introduce the full Dunsparce line into a base without it", () => {
   // Real published Dragapult sources, not synthetic cards. Repetition makes the
   // no-line source the consensus seed while preserving a documented donor.

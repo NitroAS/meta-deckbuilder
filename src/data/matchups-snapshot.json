@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-01T01:58:48.210Z",
+  "fetchedAt": "2026-12-01T02:14:33.399Z",
   "stale": false,
   "events": [
     {
@@ -122,9 +122,9 @@
     {
       "from": "284",
       "to": "284",
-      "wins": 209,
-      "losses": 209,
-      "ties": 94,
+      "wins": 104.5,
+      "losses": 104.5,
+      "ties": 47,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/dragapult-ex/matchups"
       ]
@@ -372,9 +372,9 @@
     {
       "from": "320",
       "to": "320",
-      "wins": 35,
-      "losses": 35,
-      "ties": 14,
+      "wins": 17.5,
+      "losses": 17.5,
+      "ties": 7,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/n-zoroark/matchups"
       ]
@@ -582,9 +582,9 @@
     {
       "from": "322",
       "to": "322",
-      "wins": 49,
-      "losses": 49,
-      "ties": 10,
+      "wins": 24.5,
+      "losses": 24.5,
+      "ties": 5,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/slowking-scr/matchups"
       ]
@@ -822,9 +822,9 @@
     {
       "from": "336",
       "to": "336",
-      "wins": 13,
-      "losses": 13,
-      "ties": 8,
+      "wins": 6.5,
+      "losses": 6.5,
+      "ties": 4,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/festival-lead/matchups"
       ]
@@ -992,9 +992,9 @@
     {
       "from": "339",
       "to": "339",
-      "wins": 59,
-      "losses": 59,
-      "ties": 10,
+      "wins": 29.5,
+      "losses": 29.5,
+      "ties": 5,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/basic-box-m/matchups"
       ]
@@ -1342,9 +1342,9 @@
     {
       "from": "341",
       "to": "341",
-      "wins": 12,
-      "losses": 12,
-      "ties": 6,
+      "wins": 6,
+      "losses": 6,
+      "ties": 3,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/crustle-dri/matchups"
       ]
@@ -1762,9 +1762,9 @@
     {
       "from": "350",
       "to": "350",
-      "wins": 11,
-      "losses": 11,
-      "ties": 6,
+      "wins": 5.5,
+      "losses": 5.5,
+      "ties": 3,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/alakazam-dudunsparce/matchups"
       ]
@@ -1922,9 +1922,9 @@
     {
       "from": "352",
       "to": "352",
-      "wins": 43,
-      "losses": 43,
-      "ties": 28,
+      "wins": 21.5,
+      "losses": 21.5,
+      "ties": 14,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/ogerpon-meganium-hydrapple/matchups"
       ]
@@ -2252,9 +2252,9 @@
     {
       "from": "353",
       "to": "353",
-      "wins": 4,
-      "losses": 4,
-      "ties": 2,
+      "wins": 2,
+      "losses": 2,
+      "ties": 1,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/lopunny-dudunsparce/matchups"
       ]
@@ -2442,9 +2442,9 @@
     {
       "from": "354",
       "to": "354",
-      "wins": 5,
-      "losses": 5,
-      "ties": 2,
+      "wins": 2.5,
+      "losses": 2.5,
+      "ties": 1,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/sharpedo-toxtricity/matchups"
       ]
@@ -2622,9 +2622,9 @@
     {
       "from": "356",
       "to": "356",
-      "wins": 5,
-      "losses": 5,
-      "ties": 2,
+      "wins": 2.5,
+      "losses": 2.5,
+      "ties": 1,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/rockets-honchkrow/matchups"
       ]
@@ -2922,9 +2922,9 @@
     {
       "from": "374",
       "to": "374",
-      "wins": 8,
-      "losses": 8,
-      "ties": 2,
+      "wins": 4,
+      "losses": 4,
+      "ties": 1,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/dhelmise-pbl/matchups"
       ]
@@ -2992,9 +2992,9 @@
     {
       "from": "376",
       "to": "376",
-      "wins": 37,
-      "losses": 37,
-      "ties": 8,
+      "wins": 18.5,
+      "losses": 18.5,
+      "ties": 4,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/mega-excadrill-ex/matchups"
       ]
@@ -3332,9 +3332,9 @@
     {
       "from": "377",
       "to": "377",
-      "wins": 21,
-      "losses": 21,
-      "ties": 4,
+      "wins": 10.5,
+      "losses": 10.5,
+      "ties": 2,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/mega-rayquaza-ex/matchups"
       ]
@@ -3402,8 +3402,8 @@
     {
       "from": "382",
       "to": "382",
-      "wins": 12,
-      "losses": 12,
+      "wins": 6,
+      "losses": 6,
       "ties": 0,
       "sources": [
         "https://labs.limitlesstcg.com/0082/decks/talonflame-dusknoir/matchups"
@@ -3722,9 +3722,9 @@
     {
       "from": "284",
       "to": "284",
-      "wins": 369,
-      "losses": 369,
-      "ties": 178,
+      "wins": 184.5,
+      "losses": 184.5,
+      "ties": 89,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/dragapult-ex/matchups"
       ]
@@ -3892,9 +3892,9 @@
     {
       "from": "320",
       "to": "320",
-      "wins": 75,
-      "losses": 75,
-      "ties": 24,
+      "wins": 37.5,
+      "losses": 37.5,
+      "ties": 12,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/n-zoroark/matchups"
       ]
@@ -4242,9 +4242,9 @@
     {
       "from": "322",
       "to": "322",
-      "wins": 36,
-      "losses": 36,
-      "ties": 10,
+      "wins": 18,
+      "losses": 18,
+      "ties": 5,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/slowking-scr/matchups"
       ]
@@ -4502,8 +4502,8 @@
     {
       "from": "336",
       "to": "336",
-      "wins": 4,
-      "losses": 4,
+      "wins": 2,
+      "losses": 2,
       "ties": 0,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/festival-lead/matchups"
@@ -4612,9 +4612,9 @@
     {
       "from": "339",
       "to": "339",
-      "wins": 85,
-      "losses": 85,
-      "ties": 24,
+      "wins": 42.5,
+      "losses": 42.5,
+      "ties": 12,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/basic-box-m/matchups"
       ]
@@ -4982,9 +4982,9 @@
     {
       "from": "341",
       "to": "341",
-      "wins": 7,
-      "losses": 7,
-      "ties": 2,
+      "wins": 3.5,
+      "losses": 3.5,
+      "ties": 1,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/crustle-dri/matchups"
       ]
@@ -5192,8 +5192,8 @@
     {
       "from": "345",
       "to": "345",
-      "wins": 3,
-      "losses": 3,
+      "wins": 1.5,
+      "losses": 1.5,
       "ties": 0,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/mega-lucario-ex/matchups"
@@ -5272,9 +5272,9 @@
     {
       "from": "350",
       "to": "350",
-      "wins": 27,
-      "losses": 27,
-      "ties": 6,
+      "wins": 13.5,
+      "losses": 13.5,
+      "ties": 3,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/alakazam-dudunsparce/matchups"
       ]
@@ -5632,9 +5632,9 @@
     {
       "from": "352",
       "to": "352",
-      "wins": 17,
-      "losses": 17,
-      "ties": 4,
+      "wins": 8.5,
+      "losses": 8.5,
+      "ties": 2,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/ogerpon-meganium-hydrapple/matchups"
       ]
@@ -6092,9 +6092,9 @@
     {
       "from": "354",
       "to": "354",
-      "wins": 2,
-      "losses": 2,
-      "ties": 2,
+      "wins": 1,
+      "losses": 1,
+      "ties": 1,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/sharpedo-toxtricity/matchups"
       ]
@@ -6222,9 +6222,9 @@
     {
       "from": "356",
       "to": "356",
-      "wins": 7,
-      "losses": 7,
-      "ties": 2,
+      "wins": 3.5,
+      "losses": 3.5,
+      "ties": 1,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/rockets-honchkrow/matchups"
       ]
@@ -6462,9 +6462,9 @@
     {
       "from": "374",
       "to": "374",
-      "wins": 11,
-      "losses": 11,
-      "ties": 12,
+      "wins": 5.5,
+      "losses": 5.5,
+      "ties": 6,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/dhelmise-pbl/matchups"
       ]
@@ -6632,8 +6632,8 @@
     {
       "from": "376",
       "to": "376",
-      "wins": 9,
-      "losses": 9,
+      "wins": 4.5,
+      "losses": 4.5,
       "ties": 0,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/mega-excadrill-ex/matchups"
@@ -6802,8 +6802,8 @@
     {
       "from": "377",
       "to": "377",
-      "wins": 12,
-      "losses": 12,
+      "wins": 6,
+      "losses": 6,
       "ties": 0,
       "sources": [
         "https://labs.limitlesstcg.com/0081/decks/mega-rayquaza-ex/matchups"
@@ -7242,9 +7242,9 @@
     {
       "from": "284",
       "to": "284",
-      "wins": 110,
-      "losses": 110,
-      "ties": 68,
+      "wins": 55,
+      "losses": 55,
+      "ties": 34,
       "sources": [
         "https://labs.limitlesstcg.com/0080/decks/dragapult-ex/matchups"
       ]
@@ -7422,9 +7422,9 @@
     {
       "from": "320",
       "to": "320",
-      "wins": 12,
-      "losses": 12,
-      "ties": 6,
+      "wins": 6,
+      "losses": 6,
+      "ties": 3,
       "sources": [
         "https://labs.limitlesstcg.com/0080/decks/n-zoroark/matchups"
       ]
@@ -7692,8 +7692,8 @@
     {
       "from": "322",
       "to": "322",
-      "wins": 7,
-      "losses": 7,
+      "wins": 3.5,
+      "losses": 3.5,
       "ties": 0,
       "sources": [
         "https://labs.limitlesstcg.com/0080/decks/slowking-scr/matchups"
@@ -7942,8 +7942,8 @@
     {
       "from": "336",
       "to": "336",
-      "wins": 1,
-      "losses": 1,
+      "wins": 0.5,
+      "losses": 0.5,
       "ties": 0,
       "sources": [
         "https://labs.limitlesstcg.com/0080/decks/festival-lead/matchups"
@@ -8112,9 +8112,9 @@
     {
       "from": "339",
       "to": "339",
-      "wins": 7,
-      "losses": 7,
-      "ties": 2,
+      "wins": 3.5,
+      "losses": 3.5,
+      "ties": 1,
       "sources": [
         "https://labs.limitlesstcg.com/0080/decks/basic-box-m/matchups"
       ]
@@ -8332,8 +8332,8 @@
     {
       "from": "341",
       "to": "341",
-      "wins": 1,
-      "losses": 1,
+      "wins": 0.5,
+      "losses": 0.5,
       "ties": 0,
       "sources": [
         "https://labs.limitlesstcg.com/0080/decks/crustle-dri/matchups"
@@ -8602,9 +8602,9 @@
     {
       "from": "350",
       "to": "350",
-      "wins": 11,
-      "losses": 11,
-      "ties": 12,
+      "wins": 5.5,
+      "losses": 5.5,
+      "ties": 6,
       "sources": [
         "https://labs.limitlesstcg.com/0080/decks/alakazam-dudunsparce/matchups"
       ]
@@ -8712,9 +8712,9 @@
     {
       "from": "352",
       "to": "352",
-      "wins": 10,
-      "losses": 10,
-      "ties": 6,
+      "wins": 5,
+      "losses": 5,
+      "ties": 3,
       "sources": [
         "https://labs.limitlesstcg.com/0080/decks/ogerpon-meganium-hydrapple/matchups"
       ]
@@ -9332,8 +9332,8 @@
     {
       "from": "374",
       "to": "374",
-      "wins": 2,
-      "losses": 2,
+      "wins": 1,
+      "losses": 1,
       "ties": 0,
       "sources": [
         "https://labs.limitlesstcg.com/0080/decks/dhelmise-pbl/matchups"

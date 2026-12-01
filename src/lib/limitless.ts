@@ -24,7 +24,7 @@ export function parseResults(html: string): Source[] {
       const text = clean(heading.text());
       const match = text.match(/^(.*?) - (.*)$/);
       event = match?.[2] ?? text;
-      const stamp = Date.parse((match?.[1] ?? "").replace(/(\d+)(st|nd|rd|th)/, "$1"));
+      const stamp = Date.parse((match?.[1] ?? "").replace(/(\d+)(st|nd|rd|th)/, "$1") + " UTC");
       date = Number.isFinite(stamp) ? new Date(stamp).toISOString().slice(0, 10) : "";
       return;
     }
@@ -33,7 +33,8 @@ export function parseResults(html: string): Source[] {
     const href = $(row).find('a[href^="/decks/list/"]').attr("href");
     const id = href?.match(/^\/decks\/list\/(\d+)$/)?.[1];
     const cells = $(row).find("td");
-    if (id && date) sources.push({ id, event, date, player: clean($(row).find('a[href^="/players/"]').text()), place: parseInt(cells.eq(1).text(), 10), url: origin + href });
+    const place = parseInt(cells.eq(1).text(), 10);
+    if (id && date && Number.isSafeInteger(place) && place > 0) sources.push({ id, event, date, player: clean($(row).find('a[href^="/players/"]').text()), place, url: origin + href });
   });
   return sources;
 }
@@ -59,15 +60,26 @@ export async function fetchMeta(): Promise<Meta> {
   if (!archetypes.length) throw new Error("Ranking temporariamente indisponível.");
   return { archetypes, fetchedAt: new Date().toISOString(), source: origin + metaPath, period: "Últimos 30 dias · Standard · Masters", stale: false };
 }
-export async function fetchDecks(id: string): Promise<Deck[]> {
-  const sources = parseResults(await read(`/decks/${id}/results?time=1months&format=standard&division=ma`));
-  const cutoff = Date.now() - 32 * 86400000;
+export function selectSources(sources: Source[], now = Date.now()): Source[] {
+  const today = new Date(now);
+  today.setUTCHours(0, 0, 0, 0);
+  const cutoff = today.getTime() - 29 * 86400000;
+  // A list ID may be shared by players/events. Keep its strongest result,
+  // not its first (usually most recent) appearance on the results page.
+  const recent = sources.filter(source => {
+    const stamp = Date.parse(source.date);
+    return stamp >= cutoff && stamp <= today.getTime() && Number.isSafeInteger(source.place) && source.place > 0;
+  }).sort((a, b) => a.place - b.place || b.date.localeCompare(a.date));
   const seen = new Set<string>();
-  const unique = sources.filter(s => {
-    if (Date.parse(s.date) < cutoff || seen.has(s.id)) return false;
-    seen.add(s.id);
+  return recent.filter(source => {
+    if (seen.has(source.id)) return false;
+    seen.add(source.id);
     return true;
   }).slice(0, 8);
+}
+export async function fetchDecks(id: string): Promise<Deck[]> {
+  const sources = parseResults(await read(`/decks/${id}/results?time=1months&format=standard&division=ma`));
+  const unique = selectSources(sources);
   const results = await Promise.allSettled(unique.map(async source => ({ ...source, cards: parseCards(await read(`/decks/list/${source.id}`)) })));
   return results.flatMap(result => result.status === "fulfilled" && validateDeck(result.value.cards).length === 0 ? [result.value] : []);
 }

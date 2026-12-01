@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { MetaAdapter, AdaptationReport } from "./meta-adapter";
+import { hasDeckEdits } from "@/lib/deck-edits";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, BarChart3, Bookmark, Check, ChevronDown, CircleHelp, Copy, ExternalLink, FlaskConical, Grid2X2, Layers3, List, Loader2, Minus, Plus, Search, ShieldCheck, Sparkles, Trash2, Trophy, X, Zap } from "lucide-react";
 import { categories, countCards, exportDeck, validateDeck } from "@/lib/decks";
@@ -46,7 +48,7 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
   const archetype = meta.archetypes.find(a => a.id === selected);
   const issues = generated ? validateDeck(cards) : [];
   const total = countCards(cards);
-  const modified = generated !== null && (cards.length !== generated.deck.cards.length || cards.some((card, index) => card.id !== generated.deck.cards[index]?.id || card.quantity !== generated.deck.cards[index]?.quantity));
+  const modified = generated !== null && hasDeckEdits(cards, generated.deck.cards);
   const search = normalizeSearch(query);
   const visibleArchetypes = meta.archetypes.filter(a => normalizeSearch(a.name).includes(search));
 
@@ -94,6 +96,19 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
   }
   function adjust(id: string, delta: number) {
     setCards(current => current.map(card => card.id === id ? { ...card, quantity: Math.max(0, Math.min(card.basicEnergy ? 60 : 4, card.quantity + delta)) } : card));
+  }
+  async function generateAdapted(archetypeId: string, weights?: Record<string, number>) {
+    cancelGeneration();
+    const controller = new AbortController(); generationRef.current = controller;
+    setBusy(true); setError("");
+    try {
+      const data = await requestJson("/api/adapt", isGenerated, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archetypeId, ...(weights ? { weights } : {}) }), signal: controller.signal, timeout: 55000 });
+      if (controller.signal.aborted || generationRef.current !== controller) return;
+      if (!data.adaptation) throw new Error("O serviço retornou uma adaptação incompleta. Tente novamente.");
+      setGenerated(data); setCards(data.deck.cards); setDeckName(`${data.adaptation.archetypeName} adaptado`); setSelected(data.adaptation.archetypeId);
+      setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    } catch (error) { if (!controller.signal.aborted) throw error; }
+    finally { if (generationRef.current === controller) { generationRef.current = null; setBusy(false); } }
   }
   function save() {
     if (!generated) return;
@@ -144,6 +159,7 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
 
           <section className="stats-strip" aria-label="Dados do meta"><div><span className="stat-icon"><BarChart3 size={20} /></span><p>Arquétipos no radar<strong>{meta.archetypes.length} <small>principais decks</small></strong></p></div><div><span className="stat-icon"><Trophy size={20} /></span><p>Base competitiva<strong>Últimos 30 dias</strong></p></div><div><span className="stat-icon"><ShieldCheck size={20} /></span><p>Formato de jogo<strong>Standard <small>· Masters</small></strong></p></div><a href={meta.source} target="_blank" rel="noreferrer"><span className={meta.stale ? "snapshot-dot" : "online-dot"} />{meta.stale ? "Dados de referência" : "Fonte: Limitless TCG"}<ArrowUpRight size={15} /></a></section>
 
+          <MetaAdapter meta={meta} busy={busy} onGenerate={generateAdapted} onCancel={cancelGeneration} />
           <div className="builder-layout">
             <section className="meta-section"><div className="section-heading"><div><span className="section-kicker">01 / EXPLORE</span><h2>O que está em jogo<span> agora</span></h2><p>Arquétipo é um tipo de deck, geralmente identificado pelos Pokémon principais.</p></div><span className="small-tag">STANDARD</span></div>
               <div className="mobile-selection"><span>Selecionado<strong>{archetype?.name ?? "Escolha um arquétipo"}</strong></span><a href="#generator">Criar lista <ArrowRight size={16} /></a></div>
@@ -159,11 +175,12 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
         </> : <section className="saved-section"><span className="section-kicker">SUA COLEÇÃO</span><h1>Meus decks<span>.</span></h1><p>Suas listas ficam salvas somente neste navegador.</p>{storageReady && !saved.length && !storageError ? <div className="empty-state"><Bookmark size={38} /><h2>Sua próxima ideia mora aqui.</h2><p>Gere uma lista e salve para ajustar antes da próxima partida.</p><button className="primary-button" onClick={() => setTab("builder")}>Explorar o meta <ArrowRight size={16} /></button></div> : <div className="saved-grid">{saved.map(item => <article className="saved-card" key={item.key}><span><Layers3 size={22} /></span><h2>{item.name}</h2><p>{countCards(item.cards)} cartas · Salvo em {formatDate(item.savedAt)}</p><div><button onClick={() => { cancelGeneration(); setError(""); setTab("builder"); setGenerated(item.generated); setCards(item.cards); setDeckName(item.name); setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth" }), 100); }}>Abrir lista <ArrowUpRight size={16} /></button><button aria-label={`Excluir ${item.name}`} onClick={() => persist(latest => latest.filter(d => d.key !== item.key))}><Trash2 size={16} /></button></div></article>)}</div>}</section>}
 
         {error && <div ref={errorRef} role="alert" className="error-message">{error}<button onClick={() => setError("")} aria-label="Fechar erro"><X size={16} /></button></div>}
-        {generated && tab === "builder" && <section className="result-section" ref={resultRef}><div className="result-heading"><div><span className="section-kicker">SUA PRÓXIMA JOGADA</span><div className="deck-name"><input aria-label="Nome do deck" value={deckName} maxLength={100} onChange={e => setDeckName(e.target.value)} /><span className={issues.length ? "invalid-count" : "valid-count"}>{total}/60</span></div><p>{modified ? "Lista personalizada" : modes.find(m => m.id === generated.mode)?.title} · {generated.sampleSize} listas analisadas · {generated.uniqueLists} listas únicas</p></div><div className="view-toggle"><button className={view === "list" ? "active" : ""} onClick={() => setView("list")} aria-label="Visualizar lista"><List size={18} /></button><button className={view === "grid" ? "active" : ""} onClick={() => setView("grid")} aria-label="Visualizar cartas"><Grid2X2 size={18} /></button></div></div>
-          <div className="source-banner"><Trophy size={19} /><div><strong>{generated.deck.player} · {generated.deck.place}º lugar</strong><span>{generated.deck.event} · {formatDate(generated.deck.date)}</span></div><a href={generated.deck.url} target="_blank" rel="noreferrer">Ver original <ArrowUpRight size={15} /></a></div>
+        {generated && tab === "builder" && <section className="result-section" ref={resultRef}><div className="result-heading"><div><span className="section-kicker">SUA PRÓXIMA JOGADA</span><div className="deck-name"><input aria-label="Nome do deck" value={deckName} maxLength={100} onChange={e => setDeckName(e.target.value)} /><span className={issues.length ? "invalid-count" : "valid-count"}>{total}/60</span></div><p>{modified ? "Lista personalizada" : generated.adaptation ? "Adaptação ao meta" : modes.find(m => m.id === generated.mode)?.title} · {generated.sampleSize} listas analisadas · {generated.uniqueLists} listas únicas</p></div><div className="view-toggle"><button className={view === "list" ? "active" : ""} onClick={() => setView("list")} aria-label="Visualizar lista"><List size={18} /></button><button className={view === "grid" ? "active" : ""} onClick={() => setView("grid")} aria-label="Visualizar cartas"><Grid2X2 size={18} /></button></div></div>
+          <div className="source-banner"><Trophy size={19} /><div><strong>{generated.adaptation?.changes.length ? "Síntese MetaLab · base: " : ""}{generated.deck.player} · {generated.deck.place}º lugar</strong><span>{generated.deck.event} · {formatDate(generated.deck.date)}</span></div><a href={generated.deck.url} target="_blank" rel="noreferrer">{generated.adaptation ? "Ver lista-base" : "Ver original"} <ArrowUpRight size={15} /></a></div>
           {generated.stale && <p className="stale-warning">O Limitless não retornou listas recentes nesta consulta. Exibindo dados de referência de {formatDate(generated.fetchedAt)}; confira a fonte antes de competir.</p>}
           <div className="result-footer"><p><ShieldCheck size={16} />{issues.length ? "Ajuste a lista para exportar." : "Standard · 60 cartas · Básico, cópias e regras conferidos"}<small>Standard consultado nas últimas 24 h. Gere novamente para atualizar a verificação.</small></p><div className="result-actions"><button onClick={() => { setCards(generated.deck.cards); }} disabled={!modified}>Restaurar</button><button onClick={save} disabled={issues.length > 0}><Bookmark size={16} />Salvar no navegador</button><button onClick={download} disabled={issues.length > 0}><ArrowDownToLine size={16} />Baixar .txt</button><button className="primary-button" onClick={copy} disabled={issues.length > 0}><Copy size={16} />Copiar lista</button></div></div>
           <details className="export-guide"><summary>Como usar esta lista no Pokémon TCG Live?</summary><ol><li>Clique em <strong>Copiar lista</strong> para copiar as 60 cartas.</li><li>No Editor de Baralho do Pokémon TCG Live, crie um baralho e escolha <strong>Importar</strong> para usar o texto copiado.</li><li>Confira as cartas que faltam na sua coleção antes de jogar. Importar a lista não concede as cartas.</li></ol><p><strong>Baixar .txt</strong> guarda uma cópia: abra o arquivo e copie todo o texto quando quiser importar. <strong>Salvar no navegador</strong> guarda aqui, apenas neste navegador.</p></details>
+          {generated.adaptation && <><p className="adapt-caveat">As trocas do MetaLab não foram jogadas pelo autor da base nem têm taxa de vitória medida.</p><AdaptationReport adaptation={generated.adaptation} edited={modified} /></>}
           {issues.length > 0 && <div className="validation-errors" role="alert">{issues.map(issue => <p key={issue}>{issue}</p>)}</div>}
           <div className="list-guide"><h3>Entenda sua lista</h3><p>Um baralho completo precisa ter 60 cartas. Use + e − para ajustar; clique no nome ou na imagem para ampliar a carta.</p><p>Os nomes e as imagens vêm do Limitless em inglês, como no texto de exportação. A sigla e o número abaixo do nome identificam a coleção e a carta; use-os para encontrar a versão em português.</p></div>
           <div className={`deck-sections ${view}`}>{categories.map(category => <div className="deck-category" key={category.id}><h3><span className={`category-dot ${category.id}`} />{category.label}<span>{countCards(cards.filter(c => c.category === category.id))}</span></h3><div className="category-cards">{cards.filter(c => c.category === category.id).map(card => <div className={`deck-card-entry ${card.quantity === 0 ? "removed-card" : ""}`} key={card.id}>{view === "grid" && <button className="card-image-button" onClick={() => setZoom(card)} aria-label={`Ampliar ${card.name}`}><Image src={card.image || "/icon.svg"} alt={card.name} width={170} height={238} unoptimized /></button>}<button className="card-entry-name" onClick={() => setZoom(card)}><strong>{card.name}</strong><small>{card.set} {card.number}</small></button><div className="quantity-control"><button aria-label={`Remover uma ${card.name}`} disabled={card.quantity === 0} onClick={() => adjust(card.id, -1)}><Minus size={12} /></button><span>{card.quantity}</span><button aria-label={`Adicionar uma ${card.name}`} disabled={card.quantity >= (card.basicEnergy ? 60 : 4)} onClick={() => adjust(card.id, 1)}><Plus size={12} /></button></div></div>)}</div></div>)}</div>

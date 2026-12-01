@@ -60,8 +60,8 @@ export function adaptDeck(decks: Deck[], field: FieldWeight[]) {
         if (!basic) continue;
         added.unshift({ ...basic, quantity: 1 });
       }
-      // Only cut donor-supported spare Trainer slots; never remove Pokémon,
-      // colored energy, rare candy, search/draw engine, or other selected techs.
+      // Only cut donor-supported spare Trainers or explicitly allowed support
+      // Pokémon. Never remove energy, evolution lines, or protected search/draw.
       const protectedNames = /Rare Candy|Ultra Ball|Buddy-Buddy Poffin|Poké Pad|Iono|Lillie|Dawn|Hilda|Professor|N's|Night Stretcher/i;
       const optionalSupport = new Set(["Munkidori", "Budew", "Hawlucha", "Dudunsparce"]);
       const candidates = cards.filter(c => (c.category === "trainer" || optionalSupport.has(c.name)) && c.quantity >= 2 && !protectedNames.test(c.name) && c.quantity > quantity(donor.cards, c.name))

@@ -10,6 +10,7 @@ const percentage = (value: number) => value.toLocaleString("pt-BR", { maximumFra
 
 export function MetaAdapter({ meta, busy, onBusy, onError, onGenerated }: Props) {
   const [archetypeId, setArchetypeId] = useState("auto");
+  const [error, setError] = useState("");
   const [weights, setWeights] = useState<Record<string, number> | undefined>();
   const defaults = Object.fromEntries(meta.archetypes.map(a => [a.id, a.share]));
   function preset(id: string) {
@@ -17,13 +18,13 @@ export function MetaAdapter({ meta, busy, onBusy, onError, onGenerated }: Props)
     setWeights(Object.fromEntries(meta.archetypes.map(a => [a.id, a.id === id ? 60 : Math.round(a.share / rest * 400) / 10])));
   }
   async function generate() {
-    onBusy(true); onError("");
+    onBusy(true); onError(""); setError("");
     try {
       const response = await fetch("/api/adapt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archetypeId, weights }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Não foi possível adaptar a lista.");
       onGenerated(data);
-    } catch (error) { onError(error instanceof TypeError ? "Falha de conexão. Verifique sua internet e tente novamente." : error instanceof Error ? error.message : "Não foi possível adaptar a lista."); }
+    } catch (error) { setError(error instanceof TypeError ? "Falha de conexão. Verifique sua internet e tente novamente." : error instanceof Error ? error.message : "Não foi possível adaptar a lista."); }
     finally { onBusy(false); }
   }
   const total = Object.values(weights ?? defaults).reduce((n, w) => n + w, 0);
@@ -32,6 +33,7 @@ export function MetaAdapter({ meta, busy, onBusy, onError, onGenerated }: Props)
     <div className="adapt-controls"><label className="field-label" htmlFor="adapt-archetype">QUAL DECK VOCÊ QUER ADAPTAR?</label><select id="adapt-archetype" value={archetypeId} onChange={e => setArchetypeId(e.target.value)} disabled={busy}><option value="auto">Recomendar pelo meta inteiro</option>{meta.archetypes.map(a => <option value={a.id} key={a.id}>{a.name}</option>)}</select>
       <div className="field-presets"><button disabled={busy} onClick={() => setWeights(undefined)} aria-pressed={!weights}>Meta do Limitless</button><button disabled={busy} onClick={() => preset("339")}>Muito Basic Box</button><button disabled={busy} onClick={() => preset("284")}>Muito Dragapult</button></div>
       <details className="field-editor"><summary><SlidersHorizontal size={15} /> Ajustar meu meta esperado</summary><p>Pesos relativos, normalizados para 100%. O padrão usa pontos de torneio como aproximação, não participação real de jogadores.</p><div className="field-weight-grid">{meta.archetypes.map(a => <label key={a.id}><span>{a.name}</span><input type="number" min={0} max={100} step="any" aria-label={`Peso de ${a.name}`} value={(weights ?? defaults)[a.id] ?? 0} disabled={busy} onChange={e => setWeights({ ...(weights ?? defaults), [a.id]: Number(e.target.value) })} /></label>)}</div></details>
+      {error && <p role="alert">{error}</p>}
       <button className="generate-button" onClick={generate} disabled={busy || total <= 0}>{busy ? <Loader2 size={18} className="spin" /> : <Sparkles size={18} />}{busy ? "Analisando o meta..." : "Gerar lista adaptada"}<ArrowRight size={17} /></button><p className="adapt-disclaimer">Confrontos reais do Limitless Labs + regras de compatibilidade. Nenhuma lista vence todo adversário; as novas trocas precisam de teste em jogo.</p>
     </div>
   </section>;

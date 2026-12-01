@@ -14,7 +14,8 @@ export function validateDeck(cards: Card[]) {
   return issues;
 }
 export function exportDeck(cards: Card[]) {
-  return categories.map(({ id, label }) => `${id === "trainer" ? "Trainer" : id === "energy" ? "Energy" : label}: ${countCards(cards.filter(c => c.category === id))}\n${cards.filter(c => c.category === id && c.quantity > 0).map(c => `${c.quantity} ${c.name} ${c.set} ${c.number}`).join("\n")}`).join("\n\n") + "\n\nTotal Cards: 60\n";
+  const importSet = (set: string) => set === "SVP" ? "PR-SV" : set;
+  return categories.map(({ id, label }) => `${id === "trainer" ? "Trainer" : id === "energy" ? "Energy" : label}: ${countCards(cards.filter(c => c.category === id))}\n${cards.filter(c => c.category === id && c.quantity > 0).map(c => `${c.quantity} ${c.name} ${importSet(c.set)} ${c.number}`).join("\n")}`).join("\n\n") + "\n\nTotal Cards: 60\n";
 }
 export function rankDecks(decks: Deck[], mode: Mode) {
   const valid = decks.filter(d => validateDeck(d.cards).length === 0);

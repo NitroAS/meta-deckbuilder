@@ -50,5 +50,11 @@ test("export groups every card with English import headers and set/number", () =
   const text = exportDeck(deck.cards as Card[]);
   assert.match(text, /^Pokémon: \d+/); assert.match(text, /\nTrainer: \d+/); assert.match(text, /\nEnergy: \d+/);
   assert.equal(text.split("\n").filter(line => /^\d+ /.test(line)).reduce((n, line) => n + parseInt(line), 0), 60);
-  for (const card of deck.cards) assert.ok(text.includes(`${card.quantity} ${card.name} ${card.set} ${card.number}`));
+  for (const card of deck.cards) assert.ok(text.includes(`${card.quantity} ${card.name} ${card.set === "SVP" ? "PR-SV" : card.set} ${card.number}`));
+});
+
+test("Scarlet and Violet promo printings export with the TCG Live promo code", () => {
+  const card = { ...Object.values(snapshot.decks)[0][0].cards[0], set: "SVP", number: "85", quantity: 1 } as Card;
+  assert.ok(exportDeck([card]).includes(`1 ${card.name} PR-SV 85`));
+  assert.equal(card.set, "SVP");
 });

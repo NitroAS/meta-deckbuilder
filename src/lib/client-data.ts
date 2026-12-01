@@ -14,7 +14,7 @@ function isSource(value: unknown): value is Source {
   return record(value) && strings(value, ["id", "player", "event", "url"]) && date(value.date) && integer(value.place) && value.place > 0;
 }
 export function isGenerated(value: unknown): value is Generated {
-  return record(value) && isSource(value.deck) && record(value.deck) && Array.isArray(value.deck.cards) && value.deck.cards.length > 0 && value.deck.cards.every(isCard) &&
+  return record(value) && record(value.deck) && Array.isArray(value.deck.cards) && value.deck.cards.length > 0 && value.deck.cards.every(isCard) && isSource(value.deck) &&
     ["consensus", "competitive", "explore"].includes(String(value.mode)) && date(value.fetchedAt) && typeof value.stale === "boolean" &&
     integer(value.sampleSize) && value.sampleSize > 0 && integer(value.uniqueLists) && value.uniqueLists > 0 && Array.isArray(value.alternatives) && value.alternatives.every(isSource);
 }

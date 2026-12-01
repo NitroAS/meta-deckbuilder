@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { validateDeck, exportDeck } from "./decks";
-import { getCardRules, rulesMaxAge } from "./card-catalog";
+import { deckCacheControl, getCardRules, rulesMaxAge } from "./card-catalog";
 import { enrichCards, parseCardRules, parseRuleNames } from "./card-catalog-server";
 import { buildRulesCatalog, prepareSnapshot } from "./rules-snapshot";
 import type { Card, CardRules } from "./types";
@@ -39,6 +39,13 @@ test("user-controlled basicEnergy flag cannot exempt trainers or special Energy 
 });
 test("exports cannot claim 60 for invalid lists, even outside the UI", () => {
   assert.throws(() => exportDeck([]), /Ajuste para 60/);
+});
+test("generated responses cannot remain edge-cached past metadata expiry", () => {
+  const cards = [card("Basic", 1), energy(59)];
+  assert.equal(deckCacheControl(cards, now), "public, s-maxage=3600, must-revalidate");
+  assert.equal(deckCacheControl(cards, now + rulesMaxAge - 20000), "public, s-maxage=20, must-revalidate");
+  assert.equal(deckCacheControl(cards, now + rulesMaxAge + 1), "no-store");
+  assert.equal(deckCacheControl([], now), "no-store");
 });
 test("empty or unverified refreshes cannot prepare a replacement snapshot", () => {
   assert.throws(() => buildRulesCatalog([]), /vazio/);

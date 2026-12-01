@@ -24,3 +24,13 @@ export function getCardRules(card: Card, now = Date.now()): CardRules | undefine
   if (importName(card.name, rules.basicEnergy) !== importName(rules.name, rules.basicEnergy)) return;
   return rules;
 }
+
+// An edge-cached response must expire before its oldest legality check does.
+export function deckCacheControl(cards: Card[], now = Date.now()) {
+  const remaining = cards.filter(card => card.quantity > 0).map(card => {
+    const rules = getCardRules(card, now);
+    return rules ? Date.parse(rules.checkedAt) + rulesMaxAge - now : 0;
+  });
+  const ttl = Math.max(0, Math.min(3600, Math.floor(Math.min(...remaining) / 1000)));
+  return !remaining.length || !ttl ? "no-store" : `public, s-maxage=${ttl}, must-revalidate`;
+}

@@ -55,3 +55,11 @@
   .toast button { flex-basis: 100%; justify-content: center; }
   dialog { max-height: calc(100dvh - 32px); }
 }
+
+@media (max-width: 760px) and (max-height: 700px) {
+  /* Leave the generate action clear of bottom navigation at the shortcut. */
+  #generator .panel-intro { margin-bottom: 18px; }
+  #generator .preference-label { margin-top: 20px; }
+  #generator .mode-option { padding: 12px; }
+  #generator .generate-button { margin-top: 18px; }
+}

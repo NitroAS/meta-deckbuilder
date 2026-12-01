@@ -10,6 +10,36 @@
 @media(max-width:760px){.hero-art{display:none}}
 @media(max-width:480px){.archetype .sprites{width:58px}.archetype .sprites img{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+/* First-time players need a clear next step and readable supporting copy. */
+.hero-start{width:fit-content;margin-top:18px;padding:12px 15px;font-size:12px;min-height:44px}
+.first-deck-guide{margin-bottom:24px;border:1px solid var(--line);border-radius:12px;padding:22px;background:#fff}
+.first-deck-guide h2{font-size:18px;letter-spacing:-.5px}
+.first-deck-guide ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;list-style-position:inside;margin:17px 0 0;padding:0;color:#537043}
+.first-deck-guide li{font-size:13px;line-height:1.6}
+.first-deck-guide li strong{color:var(--ink)}
+.first-deck-guide li span{display:block;font-size:12px;color:#5d6d57;margin-top:5px}
+.generator-panel{scroll-margin-top:20px}
+.section-heading p{font-size:12px;line-height:1.7;color:#64715e}
+.panel-intro{font-size:12px;color:#64715e}
+.field-label{font-size:10px;color:#64715e}
+.mode-option strong{font-size:12px}.mode-option small{font-size:11px;color:#64715e}
+.mode-option .radio-indicator{width:16px;height:16px}
+.generation-note,.panel-footer p{font-size:11px;color:#64715e}
+.table-header{font-size:9px;color:#64715e}.data-note{font-size:11px}
+.archetype-name{font-size:12px}.leader-label{font-size:7px}
+.result-heading p{font-size:12px;color:#64715e}
+.source-banner strong{font-size:12px}.source-banner span,.source-banner>a{font-size:11px;color:#64715e}
+.result-footer{margin-top:18px;padding-bottom:18px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:16px}
+.result-footer p,.result-footer small{font-size:11px;color:#64715e}
+.result-actions{flex-wrap:wrap}.result-actions button{min-height:42px;font-size:12px}
+.export-guide{margin-top:18px;border:1px solid #dde5d2;background:#f7faef;border-radius:8px;padding:14px 16px;font-size:12px;line-height:1.8;color:#4d6242}
+.export-guide summary{cursor:pointer;font-weight:650}.export-guide summary:focus-visible{outline:3px solid #8eac45;outline-offset:4px}
+.export-guide ol{margin:12px 0;padding-left:20px}.export-guide li+li{margin-top:6px}
+.list-guide{margin-top:22px}.list-guide h3{font-size:14px}.list-guide p{font-size:12px;line-height:1.8;color:#64715e;margin-top:6px}
+.card-entry-name strong{font-size:12px}.card-entry-name small{font-size:11px;color:#64715e}
+.quantity-control button{min-width:27px;min-height:30px;justify-content:center}.quantity-control span{font-size:12px}
+@media(max-width:1190px){.deck-sections.list{grid-template-columns:1fr 1fr}.deck-sections.list .deck-category:last-child{grid-column:1/-1}}
+@media(max-width:700px){.first-deck-guide{padding:18px}.first-deck-guide ol{grid-template-columns:1fr;gap:14px}.first-deck-guide h2{font-size:17px}.hero-start{font-size:12px}.hero{min-height:340px}.hero-art{display:none}.hero-copy{max-width:100%}.hero-pills{flex-wrap:wrap}.archetype-name{font-size:12px}.deck-sections.list{grid-template-columns:1fr}.result-heading{gap:10px}.result-heading>div:first-child{min-width:0}.quantity-control button{min-width:34px;min-height:36px}.result-actions button{min-height:44px}.result-footer p{width:100%}.source-banner{flex-wrap:wrap}.source-banner>a{margin-left:29px}}
 .request-status{margin:0 0 18px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:12px;line-height:1.6}.request-status button,.pending-request button{border:0;background:transparent;color:var(--green);text-decoration:underline;padding:4px;font-weight:700}.pending-request{font-size:12px;line-height:1.6}.clear-search{border:0;background:transparent;color:var(--muted);display:flex;padding:4px}.search-field input{min-width:0}
 
 

@@ -1,0 +1,139 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDownToLine, ArrowRight, ArrowUpRight, BarChart3, Bookmark, Check, ChevronDown, CircleHelp, Copy, ExternalLink, FlaskConical, Grid2X2, Layers3, List, Loader2, Minus, Plus, Search, ShieldCheck, Sparkles, Trash2, Trophy, X, Zap } from "lucide-react";
+import { categories, countCards, exportDeck, validateDeck } from "@/lib/decks";
+import type { Archetype, Card, Generated, Meta, Mode } from "@/lib/types";
+
+type Saved = { key: string; name: string; generated: Generated; cards: Card[]; savedAt: string };
+const modes: { id: Mode; title: string; description: string }[] = [
+  { id: "consensus", title: "Mais consistente", description: "A lista mais próxima da média da amostra." },
+  { id: "competitive", title: "Melhor resultado", description: "A melhor colocação entre as listas analisadas." },
+  { id: "explore", title: "Explorar variações", description: "Uma lista de torneio diferente a cada geração." },
+];
+const formatDate = (date: string) => new Date(date).toLocaleDateString("pt-BR", { timeZone: "UTC" });
+function Sprite({ archetype }: { archetype: Archetype }) { return <span className="sprites">{archetype.sprites.slice(0, 2).map(src => <Image key={src} src={src} alt="" width={42} height={42} unoptimized />)}</span>; }
+
+export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
+  const [meta, setMeta] = useState(initialMeta);
+  const [selected, setSelected] = useState(initialMeta.archetypes[0]?.id ?? "");
+  const [mode, setMode] = useState<Mode>("consensus");
+  const [tab, setTab] = useState<"builder" | "saved">("builder");
+  const [query, setQuery] = useState("");
+  const [generated, setGenerated] = useState<Generated | null>(null);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [saved, setSaved] = useState<Saved[]>([]);
+  const [storageReady, setStorageReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [help, setHelp] = useState(false);
+  const [view, setView] = useState<"list" | "grid">("list");
+  const [zoom, setZoom] = useState<Card | null>(null);
+  const [deckName, setDeckName] = useState("");
+  const [modified, setModified] = useState(false);
+  const iterations = useRef<Record<string, number>>({});
+  const resultRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const previewRef = useRef<HTMLDialogElement>(null);
+  const archetype = meta.archetypes.find(a => a.id === selected);
+  const issues = generated ? validateDeck(cards) : [];
+  const total = countCards(cards);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/meta", { signal: controller.signal }).then(r => r.json()).then((next: Meta) => {
+      if (next.archetypes?.length) { setMeta(next); setSelected(current => current || next.archetypes[0].id); }
+    }).catch(() => setMeta(current => ({ ...current, stale: true })));
+    try { const value: unknown = JSON.parse(localStorage.getItem("metalab-decks") ?? "[]"); if (Array.isArray(value)) setSaved(value.filter((d: Saved) => d && typeof d.key === "string" && typeof d.name === "string" && Array.isArray(d.cards) && d.generated?.deck).slice(0, 50)); } catch { /* Storage is optional. */ }
+    setStorageReady(true);
+    return () => controller.abort();
+  }, []);
+  useEffect(() => { if (help) dialogRef.current?.showModal(); else dialogRef.current?.close(); }, [help]);
+  useEffect(() => { if (zoom) previewRef.current?.showModal(); else previewRef.current?.close(); }, [zoom]);
+  useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(""), 4000); return () => clearTimeout(timer); }, [notice]);
+
+  function persist(next: Saved[]) { try { localStorage.setItem("metalab-decks", JSON.stringify(next)); setSaved(next); return true; } catch { setError("Não foi possível salvar neste navegador. Exporte a lista para guardar uma cópia."); return false; } }
+  async function generate() {
+    if (!archetype || busy) return;
+    setBusy(true); setError("");
+    try {
+      const index = iterations.current[selected] ?? 0;
+      const response = await fetch(`/api/generate?id=${selected}&mode=${mode}&index=${index}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Não foi possível gerar. Tente novamente.");
+      setGenerated(data); setCards(data.deck.cards); setDeckName(archetype.name); setModified(false);
+      if (mode === "explore") iterations.current[selected] = index + 1;
+      setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    } catch (e) { setError(e instanceof Error ? e.message : "Erro ao buscar listas."); }
+    finally { setBusy(false); }
+  }
+  function adjust(id: string, delta: number) {
+    setCards(current => current.map(card => card.id === id ? { ...card, quantity: Math.max(0, Math.min(card.basicEnergy ? 60 : 4, card.quantity + delta)) } : card));
+    setModified(true);
+  }
+  function save() {
+    if (!generated || issues.length) return;
+    const item: Saved = { key: crypto.randomUUID(), name: deckName.trim() || "Meu deck", generated, cards, savedAt: new Date().toISOString() };
+    if (persist([item, ...saved].slice(0, 50))) setNotice("Deck salvo neste navegador.");
+  }
+  async function copy() { try { await navigator.clipboard.writeText(exportDeck(cards)); setNotice("Lista copiada! Pronta para importar no TCG Live."); } catch { setError("A cópia foi bloqueada pelo navegador. Use Baixar .txt."); } }
+  function download() {
+    const url = URL.createObjectURL(new Blob([exportDeck(cards)], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = `${deckName.replace(/[^\p{L}\p{N}-]/gu, "-") || "deck"}.txt`; link.click(); URL.revokeObjectURL(url);
+  }
+
+  return <div className="app-shell">
+    <aside className="sidebar">
+      <a className="brand" href="/" aria-label="MetaLab início"><span className="brand-icon"><FlaskConical size={23} /></span>meta<span className="brand-light">lab</span><span className="brand-dot">.</span></a>
+      <div className="workspace-label">SEU LABORATÓRIO DE DECKS</div>
+      <nav aria-label="Navegação principal">
+        <button className={tab === "builder" ? "nav-item active" : "nav-item"} onClick={() => setTab("builder")}><Layers3 size={19} />Gerador de decks<span className="nav-marker" /></button>
+        <button className={tab === "saved" ? "nav-item active" : "nav-item"} onClick={() => setTab("saved")}><Bookmark size={19} />Meus decks<span className="nav-count">{saved.length}</span></button>
+        <a className="nav-item" href={meta.source} target="_blank" rel="noreferrer"><BarChart3 size={19} />Meta no Limitless<ArrowUpRight size={15} className="nav-external" /></a>
+      </nav>
+      <div className="sidebar-bottom"><div className="tip-icon"><Zap size={19} /></div><h3>Menos teoria.<br />Mais jogo.</h3><p>O próximo deck da sua jornada começa com dados reais.</p><button onClick={() => setHelp(true)}>Como funciona <ArrowRight size={15} /></button></div>
+      <div className="sidebar-footer"><span className="online-dot" /> Pokémon TCG · Standard</div>
+    </aside>
+
+    <div className="main-shell">
+      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{tab === "builder" ? "Gerador de decks" : "Meus decks"}</strong></div><button className="help-button" onClick={() => setHelp(true)}><CircleHelp size={17} /> Como funciona</button><span className="avatar" aria-label="Treinador">T</span></header>
+      <main>
+        {tab === "builder" ? <>
+          <section className="hero">
+            <div className="hero-copy"><div className="eyebrow"><span /> META ATUAL. POSSIBILIDADES REAIS.</div><h1>Seu próximo deck<br />começa no <span>meta.</span></h1><p>Dos melhores torneios para a sua próxima partida.<br className="desktop-break" /> Explore o meta e encontre uma lista para chamar de sua.</p><div className="hero-pills"><span><ShieldCheck size={15} /> Listas reais de torneios</span><span><Layers3 size={15} /> Sempre 60 cartas na geração</span></div></div>
+            <div className="hero-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-spark spark-one">✦</div><div className="art-spark spark-two">+</div><div className="hero-card card-back"><div className="card-back-circle" /><FlaskConical size={36} /></div><div className="hero-card front-card"><Image src="https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_130_R_EN_LG.png" alt="" width={180} height={252} unoptimized priority /></div><div className="floating-label"><span><Trophy size={16} /></span><div>Jogue com referência<strong>Construa sua próxima vitória.</strong></div></div></div>
+          </section>
+
+          <section className="stats-strip" aria-label="Dados do meta"><div><span className="stat-icon"><BarChart3 size={20} /></span><p>Arquétipos no radar<strong>{meta.archetypes.length} <small>principais decks</small></strong></p></div><div><span className="stat-icon"><Trophy size={20} /></span><p>Base competitiva<strong>Últimos 30 dias</strong></p></div><div><span className="stat-icon"><ShieldCheck size={20} /></span><p>Formato de jogo<strong>Standard <small>· Masters</small></strong></p></div><a href={meta.source} target="_blank" rel="noreferrer"><span className={meta.stale ? "snapshot-dot" : "online-dot"} />{meta.stale ? "Snapshot de referência" : "Fonte: Limitless TCG"}<ArrowUpRight size={15} /></a></section>
+
+          <div className="builder-layout">
+            <section className="meta-section"><div className="section-heading"><div><span className="section-kicker">01 / EXPLORE</span><h2>O que está em jogo<span> agora</span></h2><p>Escolha seu arquétipo e encontre seu próximo deck.</p></div><span className="small-tag">STANDARD</span></div>
+              <div className="search-field"><Search size={17} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar um deck..." aria-label="Buscar um deck" /><span>{meta.archetypes.length}</span></div>
+              <div className="table-header"><span>ARQUÉTIPO</span><span>SHARE DE PONTOS <CircleHelp size={12} aria-label="Percentual dos pontos de torneio, não taxa de vitória" /></span></div>
+              <div className="archetype-list">{meta.archetypes.filter(a => a.name.toLowerCase().includes(query.toLowerCase())).map((a, index) => <button key={a.id} className={`archetype ${selected === a.id ? "selected" : ""}`} onClick={() => setSelected(a.id)} aria-pressed={selected === a.id}><span className="rank">{String(a.rank).padStart(2, "0")}</span><Sprite archetype={a} /><span className="archetype-name">{a.name}{index === 0 && !query && <span className="leader-label">META LEADER</span>}</span><span className="share-value">{a.share.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%<span className="share-track"><span style={{ width: `${Math.min(a.share * 2, 100)}%` }} /></span></span><span className="radio-indicator">{selected === a.id && <span />}</span></button>)}</div>
+              {!meta.archetypes.some(a => a.name.toLowerCase().includes(query.toLowerCase())) && <div className="empty-search">Nenhum deck encontrado. Tente outro nome.</div>}
+              <div className="data-note"><span className="online-dot" /><span>Consulta: {formatDate(meta.fetchedAt)} · Ranking por pontos, não por taxa de vitória.</span><a href={meta.source} target="_blank" rel="noreferrer" aria-label="Ver ranking no Limitless"><ExternalLink size={13} /></a></div>
+            </section>
+
+            <aside className="generator-panel"><div className="panel-topline"><span className="section-kicker">02 / CRIE SUA LISTA</span><span className="mini-flask"><FlaskConical size={17} /></span></div><h2>Do meta para a mesa.</h2><p className="panel-intro">Um ponto de partida competitivo.<br />O seu jeito de jogar vem depois.</p><label className="field-label" htmlFor="archetype">ARQUÉTIPO ESCOLHIDO</label><div className="select-wrap"><select id="archetype" value={selected} onChange={e => setSelected(e.target.value)}>{meta.archetypes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select><ChevronDown size={16} /></div><span className="field-label preference-label">QUAL É O SEU OBJETIVO?</span><div className="mode-options" role="radiogroup" aria-label="Objetivo da lista">{modes.map(option => <button key={option.id} role="radio" aria-checked={mode === option.id} className={`mode-option ${mode === option.id ? "chosen" : ""}`} onClick={() => setMode(option.id)}><span className="radio-indicator">{mode === option.id && <span />}</span><span><strong>{option.title}</strong><small>{option.description}</small></span>{option.id === "consensus" && <Sparkles size={16} />}</button>)}</div><button className="generate-button" onClick={generate} disabled={busy || !selected}>{busy ? <Loader2 size={18} className="spin" /> : <Sparkles size={18} />}{busy ? "Analisando listas..." : "Gerar minha decklist"}{!busy && <ArrowRight size={18} />}</button><p className="generation-note"><ShieldCheck size={13} /> Listas publicadas. Sem cartas inventadas.</p><div className="panel-footer"><span className="mini-info">i</span><p>A geração seleciona uma lista real de 60 cartas. Consistência usa a média de até 8 listas recentes.</p></div></aside>
+          </div>
+        </> : <section className="saved-section"><span className="section-kicker">SUA COLEÇÃO</span><h1>Meus decks<span>.</span></h1><p>Suas listas ficam salvas somente neste navegador.</p>{storageReady && !saved.length ? <div className="empty-state"><Bookmark size={38} /><h2>Sua próxima ideia mora aqui.</h2><p>Gere uma lista e salve para ajustar antes da próxima partida.</p><button className="primary-button" onClick={() => setTab("builder")}>Explorar o meta <ArrowRight size={16} /></button></div> : <div className="saved-grid">{saved.map(item => <article className="saved-card" key={item.key}><span><Layers3 size={22} /></span><h2>{item.name}</h2><p>{countCards(item.cards)} cartas · Salvo em {formatDate(item.savedAt)}</p><div><button onClick={() => { setGenerated(item.generated); setCards(item.cards); setDeckName(item.name); setModified(true); setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth" }), 100); }}>Abrir lista <ArrowUpRight size={16} /></button><button aria-label={`Excluir ${item.name}`} onClick={() => persist(saved.filter(d => d.key !== item.key))}><Trash2 size={16} /></button></div></article>)}</div>}</section>}
+
+        {error && <div role="alert" className="error-message">{error}<button onClick={() => setError("")} aria-label="Fechar erro"><X size={16} /></button></div>}
+        {generated && <section className="result-section" ref={resultRef}><div className="result-heading"><div><span className="section-kicker">SUA PRÓXIMA JOGADA</span><div className="deck-name"><input aria-label="Nome do deck" value={deckName} maxLength={100} onChange={e => setDeckName(e.target.value)} /><span className={issues.length ? "invalid-count" : "valid-count"}>{total}/60</span></div><p>{modified ? "Lista personalizada" : modes.find(m => m.id === generated.mode)?.title} · {generated.sampleSize} listas analisadas · {generated.uniqueLists} listas únicas</p></div><div className="view-toggle"><button className={view === "list" ? "active" : ""} onClick={() => setView("list")} aria-label="Visualizar lista"><List size={18} /></button><button className={view === "grid" ? "active" : ""} onClick={() => setView("grid")} aria-label="Visualizar cartas"><Grid2X2 size={18} /></button></div></div>
+          <div className="source-banner"><Trophy size={19} /><div><strong>{generated.deck.player} · {generated.deck.place}º lugar</strong><span>{generated.deck.event} · {formatDate(generated.deck.date)}</span></div><a href={generated.deck.url} target="_blank" rel="noreferrer">Ver original <ArrowUpRight size={15} /></a></div>
+          {generated.stale && <p className="stale-warning">O Limitless não retornou listas recentes nesta consulta. Exibindo snapshot de {formatDate(generated.fetchedAt)}; confira a fonte antes de competir.</p>}
+          <div className={`deck-sections ${view}`}>{categories.map(category => <div className="deck-category" key={category.id}><h3><span className={`category-dot ${category.id}`} />{category.label}<span>{countCards(cards.filter(c => c.category === category.id))}</span></h3><div className="category-cards">{cards.filter(c => c.category === category.id).map(card => <div className={`deck-card-entry ${card.quantity === 0 ? "removed-card" : ""}`} key={card.id}>{view === "grid" && <button className="card-image-button" onClick={() => setZoom(card)} aria-label={`Ampliar ${card.name}`}><Image src={card.image || "/icon.svg"} alt={card.name} width={170} height={238} unoptimized /></button>}<button className="card-entry-name" onClick={() => setZoom(card)}><strong>{card.name}</strong><small>{card.set} {card.number}</small></button><div className="quantity-control"><button aria-label={`Remover uma ${card.name}`} disabled={card.quantity === 0} onClick={() => adjust(card.id, -1)}><Minus size={12} /></button><span>{card.quantity}</span><button aria-label={`Adicionar uma ${card.name}`} disabled={card.quantity >= (card.basicEnergy ? 60 : 4)} onClick={() => adjust(card.id, 1)}><Plus size={12} /></button></div></div>)}</div></div>)}</div>
+          {issues.length > 0 && <div className="validation-errors" role="alert">{issues.map(issue => <p key={issue}>{issue}</p>)}</div>}
+          <div className="result-footer"><p><ShieldCheck size={16} />{issues.length ? "Ajuste a lista para exportar." : "60 cartas · Limite de cópias conferido"}<small>A legalidade é a do torneio de origem. Alterações não verificam regras especiais ou rotação.</small></p><div className="result-actions"><button onClick={() => { setCards(generated.deck.cards); setModified(false); }} disabled={!modified}>Restaurar</button><button onClick={save} disabled={issues.length > 0}><Bookmark size={16} />Salvar</button><button onClick={download} disabled={issues.length > 0}><ArrowDownToLine size={16} />Baixar .txt</button><button className="primary-button" onClick={copy} disabled={issues.length > 0}><Copy size={16} />Copiar lista</button></div></div>
+        </section>}
+        <footer className="page-footer"><span className="footer-brand">meta<strong>lab.</strong></span><p>Feito para quem joga. Baseado em quem compete.</p><a href="https://limitlesstcg.com" target="_blank" rel="noreferrer">Dados por Limitless TCG <ArrowUpRight size={13} /></a><small>Projeto independente. Não afiliado à Pokémon, Nintendo, Creatures ou Limitless. Imagens e marcas pertencem aos seus respectivos titulares.</small></footer>
+      </main>
+    </div>
+    {notice && <div className="toast" role="status"><Check size={18} />{notice}</div>}
+    <dialog ref={dialogRef} onCancel={() => setHelp(false)} onClick={e => { if (e.target === e.currentTarget) setHelp(false); }}><button className="modal-close" onClick={() => setHelp(false)} aria-label="Fechar explicação"><X size={20} /></button><span className="section-kicker">DADOS, NÃO ADIVINHAÇÃO</span><h2>O seu laboratório de listas.</h2><p>O MetaLab consulta o ranking Standard Masters dos últimos 30 dias no Limitless TCG. O share exibido é a participação nos pontos de torneio — não uma taxa de vitória ou de uso.</p><h3>Como a lista é escolhida?</h3><p><strong>Mais consistente:</strong> compara as quantidades por nome em até 8 listas completas e escolhe a lista real mais próxima da média (menor distância absoluta). Não monta uma mistura de cartas.</p><p><strong>Melhor resultado:</strong> escolhe a melhor colocação da amostra; empate favorece o evento mais recente.</p><p><strong>Explorar variações:</strong> percorre as listas únicas disponíveis. Amostras pequenas podem retornar a mesma lista.</p><h3>Atualização e transparência</h3><p>Consultas ficam em cache por até uma hora. Se a fonte falhar, um snapshot datado mantém o site utilizável com aviso. Listas de Standard japonês são excluídas. O gerador não usa IA nem promete vantagem competitiva.</p><p>Você pode ajustar quantidades, copiar para o TCG Live e baixar a lista. Decks salvos ficam apenas neste navegador; limpar os dados do site os remove.</p><a className="text-link" href={meta.source} target="_blank" rel="noreferrer">Conferir dados originais <ExternalLink size={14} /></a></dialog>
+    <dialog className="card-preview" ref={previewRef} onCancel={() => setZoom(null)} onClick={e => { if (e.target === e.currentTarget) setZoom(null); }}><button className="modal-close" onClick={() => setZoom(null)} aria-label="Fechar carta"><X size={20} /></button>{zoom && <><Image src={zoom.image || "/icon.svg"} alt={zoom.name} width={350} height={490} unoptimized /><h2>{zoom.name}</h2><p>{zoom.set} {zoom.number}</p></>}</dialog>
+  </div>;
+}

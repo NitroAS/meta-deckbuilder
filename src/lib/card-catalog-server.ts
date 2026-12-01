@@ -26,22 +26,21 @@ export function parseCardRules(html: string, labels: Labels, checkedAt: string):
   });
   return result;
 }
-async function read(query: string, display: "list" | "full", signal: AbortSignal) {
+async function read(query: string, display: "list" | "full") {
   const params = new URLSearchParams({ q: query, display, show: "all", unique: "prints" });
-  const response = await fetch(`${origin}/cards/en?${params}`, { signal, cache: "no-store", headers: { "User-Agent": "MetaLab/1.0 (Pokemon TCG deck reference)" } });
+  const response = await fetch(`${origin}/cards/en?${params}`, { signal: AbortSignal.timeout(10000), cache: "no-store", headers: { "User-Agent": "MetaLab/1.0 (Pokemon TCG deck reference)" } });
   if (!response.ok) throw new Error("Não foi possível verificar as regras das cartas.");
   return response.text();
 }
-async function getLabels(signal: AbortSignal): Promise<Labels> {
+async function getLabels(): Promise<Labels> {
   const [aceSpec, radiant, prismStar] = await Promise.all(["ace-spec", "radiant", "prism-star"].map(async label => {
-    const names = parseRuleNames(await read(`is:${label}`, "list", signal));
+    const names = parseRuleNames(await read(`is:${label}`, "list"));
     if (!names.size) throw new Error("Catálogo de regras especiais indisponível.");
     return names;
   }));
   return { aceSpec, radiant, prismStar };
 }
 export async function enrichCards(cards: Card[]): Promise<Card[]> {
-  const signal = AbortSignal.timeout(10000);
   const verified = new Map<string, CardRules>();
   const missing = new Map<string, Set<string>>();
   for (const card of cards) {
@@ -53,11 +52,11 @@ export async function enrichCards(cards: Card[]): Promise<Card[]> {
     }
   }
   if (missing.size) {
-    const labels = await getLabels(signal), entries = [...missing], checkedAt = new Date().toISOString();
+    const labels = await getLabels(), entries = [...missing], checkedAt = new Date().toISOString();
     // Only exact printings from the requested lists; four bounded requests at a time.
     for (let i = 0; i < entries.length; i += 4) {
       await Promise.all(entries.slice(i, i + 4).map(async ([set, numbers]) => {
-        const rules = parseCardRules(await read(`set:${set} n:${[...numbers].join(",")}`, "full", signal), labels, checkedAt);
+        const rules = parseCardRules(await read(`set:${set} n:${[...numbers].join(",")}`, "full"), labels, checkedAt);
         for (const number of numbers) {
           const key = `${set}-${number}`, value = rules.get(key);
           if (value) verified.set(key, value);

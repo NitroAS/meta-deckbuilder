@@ -54,8 +54,10 @@ test("empty or unverified refreshes cannot prepare a replacement snapshot", () =
 });
 test("expired catalog entries refresh from exact-printing metadata before generation", async t => {
   const requested: string[] = [];
+  const signals = new Set<AbortSignal>();
   t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
     assert.equal(options.cache, "no-store", "a stale Next.js cache entry cannot renew checkedAt");
+    signals.add(options.signal!);
     const query = new URL(url).searchParams.get("q")!;
     requested.push(query);
     const html = query.startsWith("is:") ? '<table class="card-list"><tr><td>SET</td><td>1</td><td>Other</td></tr></table>' : '<div class="card-profile"><span class="card-text-name"><a href="/cards/en/TEST/1">Refreshed</a></span><p class="card-text-type">Pokémon - Basic</p><div class="card-legality-item"><div><a href="/cards/en?q=format:standard">Standard</a></div><div>legal</div></div></div>';
@@ -66,6 +68,7 @@ test("expired catalog entries refresh from exact-printing metadata before genera
   assert.equal(refreshed.rules?.standard, true);
   assert.equal(refreshed.rules?.basicPokemon, true);
   assert.ok(getCardRules(refreshed));
+  assert.equal(signals.size, requested.length, "each request has its own deadline, not the entire refresh");
 });
 test("card database parsing distinguishes Basic Energy, evolutions, and international Standard from JP", () => {
   const labels = { aceSpec: new Set(["Stamp"]), radiant: new Set<string>(), prismStar: new Set<string>() };

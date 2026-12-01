@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readSaved, updateSaved, type Saved } from "./saved-decks";
+import { addSaved, readSaved, updateSaved, type Saved } from "./saved-decks";
 import snapshot from "../data/snapshot.json";
 import type { Deck } from "./types";
 
@@ -26,4 +26,13 @@ test("unreadable storage is not overwritten by a save", () => {
   storage.setItem("metalab-decks", "invalid json");
   assert.throws(() => updateSaved(storage, latest => [item("new"), ...latest]));
   assert.equal(storage.getItem(), "invalid json");
+});
+
+test("the 51st save is rejected without evicting any existing deck", () => {
+  const storage = memoryStorage();
+  for (let i = 0; i < 50; i++) addSaved(storage, item(String(i)));
+  const before = storage.getItem();
+  assert.throws(() => addSaved(storage, item("51st")), /50 decks/);
+  assert.equal(storage.getItem(), before);
+  assert.equal(readSaved(storage).length, 50);
 });

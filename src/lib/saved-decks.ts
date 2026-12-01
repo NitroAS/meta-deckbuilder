@@ -16,3 +16,10 @@ export function updateSaved(storage: DeckStorage, update: (latest: Saved[]) => S
   storage.setItem(savedDecksKey, JSON.stringify(next));
   return next;
 }
+
+export function addSaved(storage: DeckStorage, item: Saved): Saved[] {
+  return updateSaved(storage, latest => {
+    if (latest.length >= 50) throw new Error("Você já tem 50 decks salvos. Exclua uma lista antes de salvar outra.");
+    return [item, ...latest];
+  });
+}

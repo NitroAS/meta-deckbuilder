@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, BarChart3, Bookmark, Check, ChevronDown, CircleHelp, Copy, ExternalLink, FlaskConical, Grid2X2, Layers3, List, Loader2, Minus, Plus, Search, ShieldCheck, Sparkles, Trash2, Trophy, X, Zap } from "lucide-react";
 import { categories, countCards, exportDeck, validateDeck } from "@/lib/decks";
-import { readSaved, savedDecksKey, updateSaved, type Saved } from "@/lib/saved-decks";
+import { addSaved, readSaved, savedDecksKey, updateSaved, type Saved } from "@/lib/saved-decks";
 import type { Archetype, Card, Generated, Meta, Mode } from "@/lib/types";
 
 const modes: { id: Mode; title: string; description: string }[] = [
@@ -79,7 +79,8 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
   function save() {
     if (!generated || issues.length) return;
     const item: Saved = { key: crypto.randomUUID(), name: deckName.trim() || "Meu deck", generated, cards, savedAt: new Date().toISOString() };
-    if (persist(latest => [item, ...latest].slice(0, 50))) setNotice("Deck salvo neste navegador.");
+    try { setSaved(addSaved(localStorage, item)); setNotice("Deck salvo neste navegador."); }
+    catch (e) { setError(e instanceof Error && e.message.includes("50 decks") ? e.message : "Não foi possível salvar neste navegador. Exporte a lista para guardar uma cópia."); }
   }
   async function copy() { try { await navigator.clipboard.writeText(exportDeck(cards)); setNotice("Lista copiada! Pronta para importar no TCG Live."); } catch { setError("A cópia foi bloqueada pelo navegador. Use Baixar .txt."); } }
   function download() {

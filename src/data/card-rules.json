@@ -121,6 +121,16 @@
       "radiant": false,
       "prismStar": false
     },
+    "POR-84": {
+      "name": "Rosa's Encouragement",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
     "POR-76": {
       "name": "Judge",
       "category": "trainer",
@@ -201,8 +211,8 @@
       "radiant": false,
       "prismStar": false
     },
-    "MEE-13": {
-      "name": "Psychic Energy",
+    "MEE-10": {
+      "name": "Fire Energy",
       "category": "energy",
       "standard": true,
       "basicPokemon": false,
@@ -211,8 +221,8 @@
       "radiant": false,
       "prismStar": false
     },
-    "MEE-10": {
-      "name": "Fire Energy",
+    "MEE-13": {
+      "name": "Psychic Energy",
       "category": "energy",
       "standard": true,
       "basicPokemon": false,
@@ -231,8 +241,58 @@
       "radiant": false,
       "prismStar": false
     },
-    "POR-84": {
-      "name": "Rosa's Encouragement",
+    "JTG-120": {
+      "name": "Dunsparce",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "JTG-121": {
+      "name": "Dudunsparce ex",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "PFL-14": {
+      "name": "Moltres",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "DRI-10": {
+      "name": "Shaymin",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "PFL-87": {
+      "name": "Dawn",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "CRI-82": {
+      "name": "Special Red Card",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -261,9 +321,29 @@
       "radiant": false,
       "prismStar": false
     },
-    "CRI-82": {
-      "name": "Special Red Card",
-      "category": "trainer",
+    "PRE-35": {
+      "name": "Duskull",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "PRE-36": {
+      "name": "Dusclops",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "PRE-37": {
+      "name": "Dusknoir",
+      "category": "pokemon",
       "standard": true,
       "basicPokemon": false,
       "basicEnergy": false,
@@ -273,106 +353,6 @@
     },
     "DRI-180": {
       "name": "Team Rocket's Watchtower",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "JTG-121": {
-      "name": "Dudunsparce ex",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "DRI-40": {
-      "name": "Torchic",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "DRI-41": {
-      "name": "Combusken",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "JTG-24": {
-      "name": "Blaziken ex",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "DRI-10": {
-      "name": "Shaymin",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "JTG-56": {
-      "name": "Lillie's Clefairy ex",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "PFL-14": {
-      "name": "Moltres",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "PFL-87": {
-      "name": "Dawn",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "MEG-125": {
-      "name": "Rare Candy",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "SCR-131": {
-      "name": "Area Zero Underdepths",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -531,6 +511,16 @@
       "radiant": false,
       "prismStar": false
     },
+    "SVP-149": {
+      "name": "Pecharunt",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
     "TWM-131": {
       "name": "Tatsugiri",
       "category": "pokemon",
@@ -551,6 +541,26 @@
       "radiant": false,
       "prismStar": false
     },
+    "MEG-115": {
+      "name": "Energy Switch",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "TEF-152": {
+      "name": "Hero's Cape",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": true,
+      "radiant": false,
+      "prismStar": false
+    },
     "JTG-96": {
       "name": "N's Purrloin",
       "category": "pokemon",
@@ -561,8 +571,8 @@
       "radiant": false,
       "prismStar": false
     },
-    "TEF-145": {
-      "name": "Ciphermaniac's Codebreaking",
+    "ASC-181": {
+      "name": "Air Balloon",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -641,11 +651,31 @@
       "radiant": false,
       "prismStar": false
     },
+    "JTG-56": {
+      "name": "Lillie's Clefairy ex",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
     "30C-66": {
       "name": "Mew ex",
       "category": "pokemon",
       "standard": true,
       "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "TEF-145": {
+      "name": "Ciphermaniac's Codebreaking",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
       "basicEnergy": false,
       "aceSpec": false,
       "radiant": false,
@@ -711,6 +741,16 @@
       "radiant": false,
       "prismStar": false
     },
+    "WHT-80": {
+      "name": "Brave Bangle",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
     "PFL-34": {
       "name": "Pawmot",
       "category": "pokemon",
@@ -741,39 +781,9 @@
       "radiant": false,
       "prismStar": false
     },
-    "WHT-80": {
-      "name": "Brave Bangle",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "TWM-155": {
-      "name": "Lana's Aid",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "SSP-187": {
-      "name": "Surfer",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "JTG-151": {
-      "name": "Lillie's Pearl",
-      "category": "trainer",
+    "PBL-41": {
+      "name": "Annihilape",
+      "category": "pokemon",
       "standard": true,
       "basicPokemon": false,
       "basicEnergy": false,
@@ -791,8 +801,8 @@
       "radiant": false,
       "prismStar": false
     },
-    "DRI-168": {
-      "name": "Sacred Ash",
+    "TWM-155": {
+      "name": "Lana's Aid",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -801,17 +811,7 @@
       "radiant": false,
       "prismStar": false
     },
-    "30C-72": {
-      "name": "Unown",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "TWM-126": {
+    "TWM-17": {
       "name": "Applin",
       "category": "pokemon",
       "standard": true,
@@ -821,7 +821,7 @@
       "radiant": false,
       "prismStar": false
     },
-    "TWM-17": {
+    "TWM-126": {
       "name": "Applin",
       "category": "pokemon",
       "standard": true,
@@ -921,8 +921,8 @@
       "radiant": false,
       "prismStar": false
     },
-    "ASC-181": {
-      "name": "Air Balloon",
+    "TWM-143": {
+      "name": "Bug Catching Set",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -933,16 +933,6 @@
     },
     "TWM-149": {
       "name": "Festival Grounds",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "MEG-117": {
-      "name": "Forest of Vitality",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -971,9 +961,59 @@
       "radiant": false,
       "prismStar": false
     },
-    "TWM-143": {
-      "name": "Bug Catching Set",
+    "DRI-168": {
+      "name": "Sacred Ash",
       "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "MEG-117": {
+      "name": "Forest of Vitality",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "MEP-52": {
+      "name": "Grookey",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "PBL-13": {
+      "name": "Goldeen",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "ASC-39": {
+      "name": "Psyduck",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "TEF-161": {
+      "name": "Mist Energy",
+      "category": "energy",
       "standard": true,
       "basicPokemon": false,
       "basicEnergy": false,
@@ -1011,38 +1051,38 @@
       "radiant": false,
       "prismStar": false
     },
-    "ASC-39": {
-      "name": "Psyduck",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "MEP-52": {
-      "name": "Grookey",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "CRI-70": {
-      "name": "Patrat",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
     "TWM-25": {
       "name": "Teal Mask Ogerpon ex",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "TEF-25": {
+      "name": "Iron Leaves ex",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "ASC-121": {
+      "name": "Koraidon ex",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "TWM-141": {
+      "name": "Bloodmoon Ursaluna ex",
       "category": "pokemon",
       "standard": true,
       "basicPokemon": true,
@@ -1061,12 +1101,52 @@
       "radiant": false,
       "prismStar": false
     },
-    "ASC-121": {
-      "name": "Koraidon ex",
+    "SSP-56": {
+      "name": "Chien-Pao",
       "category": "pokemon",
       "standard": true,
       "basicPokemon": true,
       "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "SSP-18": {
+      "name": "Paldean Tauros",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "SCR-131": {
+      "name": "Area Zero Underdepths",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "MEE-14": {
+      "name": "Fighting Energy",
+      "category": "energy",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": true,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "MEE-11": {
+      "name": "Water Energy",
+      "category": "energy",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": true,
       "aceSpec": false,
       "radiant": false,
       "prismStar": false
@@ -1091,31 +1171,11 @@
       "radiant": false,
       "prismStar": false
     },
-    "SSP-56": {
-      "name": "Chien-Pao",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
     "SSP-111": {
       "name": "Passimian",
       "category": "pokemon",
       "standard": true,
       "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "MEG-115": {
-      "name": "Energy Switch",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
       "basicEnergy": false,
       "aceSpec": false,
       "radiant": false,
@@ -1128,16 +1188,6 @@
       "basicPokemon": false,
       "basicEnergy": false,
       "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "TEF-152": {
-      "name": "Hero's Cape",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": true,
       "radiant": false,
       "prismStar": false
     },
@@ -1171,36 +1221,6 @@
       "radiant": false,
       "prismStar": false
     },
-    "MEE-14": {
-      "name": "Fighting Energy",
-      "category": "energy",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": true,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "MEE-11": {
-      "name": "Water Energy",
-      "category": "energy",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": true,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "TEF-25": {
-      "name": "Iron Leaves ex",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
     "TWM-93": {
       "name": "Enamorus",
       "category": "pokemon",
@@ -1211,48 +1231,8 @@
       "radiant": false,
       "prismStar": false
     },
-    "TEF-161": {
-      "name": "Mist Energy",
-      "category": "energy",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
     "JTG-51": {
       "name": "Tapu Koko ex",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "SSP-18": {
-      "name": "Paldean Tauros",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "TWM-141": {
-      "name": "Bloodmoon Ursaluna ex",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "SVP-149": {
-      "name": "Pecharunt",
       "category": "pokemon",
       "standard": true,
       "basicPokemon": true,
@@ -1321,38 +1301,8 @@
       "radiant": false,
       "prismStar": false
     },
-    "DLR-80": {
-      "name": "Azurill",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "TWM-112": {
-      "name": "Cornerstone Mask Ogerpon ex",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
     "DRI-176": {
       "name": "Team Rocket's Petrel",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "TEF-146": {
-      "name": "Eri",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -1371,8 +1321,8 @@
       "radiant": false,
       "prismStar": false
     },
-    "SFA-57": {
-      "name": "Colress's Tenacity",
+    "TEF-146": {
+      "name": "Eri",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -1381,8 +1331,18 @@
       "radiant": false,
       "prismStar": false
     },
-    "SSP-179": {
-      "name": "Lisia's Appeal",
+    "TEF-142": {
+      "name": "Bianca's Devotion",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "MEG-123": {
+      "name": "Pokémon Center Lady",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -1421,8 +1381,18 @@
       "radiant": false,
       "prismStar": false
     },
-    "CRI-80": {
-      "name": "Prism Tower",
+    "TWM-150": {
+      "name": "Handheld Fan",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "DRI-173": {
+      "name": "Team Rocket's Factory",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -1451,8 +1421,48 @@
       "radiant": false,
       "prismStar": false
     },
-    "MEG-123": {
-      "name": "Pokémon Center Lady",
+    "DLR-80": {
+      "name": "Azurill",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "TWM-112": {
+      "name": "Cornerstone Mask Ogerpon ex",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "SFA-57": {
+      "name": "Colress's Tenacity",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "SSP-179": {
+      "name": "Lisia's Appeal",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "CRI-80": {
+      "name": "Prism Tower",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -1471,8 +1481,8 @@
       "radiant": false,
       "prismStar": false
     },
-    "TEF-142": {
-      "name": "Bianca's Devotion",
+    "JTG-158": {
+      "name": "Super Potion",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -1481,18 +1491,8 @@
       "radiant": false,
       "prismStar": false
     },
-    "TWM-150": {
-      "name": "Handheld Fan",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "DRI-173": {
-      "name": "Team Rocket's Factory",
+    "TWM-146": {
+      "name": "Community Center",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
@@ -1601,36 +1601,6 @@
       "radiant": false,
       "prismStar": false
     },
-    "PRE-50": {
-      "name": "Riolu",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "JTG-120": {
-      "name": "Dunsparce",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "TWM-167": {
-      "name": "Legacy Energy",
-      "category": "energy",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": true,
-      "radiant": false,
-      "prismStar": false
-    },
     "TEF-160": {
       "name": "Salvatore",
       "category": "trainer",
@@ -1648,6 +1618,26 @@
       "basicPokemon": false,
       "basicEnergy": false,
       "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "PRE-50": {
+      "name": "Riolu",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "TWM-167": {
+      "name": "Legacy Energy",
+      "category": "energy",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": true,
       "radiant": false,
       "prismStar": false
     },
@@ -1701,6 +1691,26 @@
       "radiant": false,
       "prismStar": false
     },
+    "MEG-125": {
+      "name": "Rare Candy",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "JTG-151": {
+      "name": "Lillie's Pearl",
+      "category": "trainer",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
     "PFL-85": {
       "name": "Battle Cage",
       "category": "trainer",
@@ -1741,6 +1751,16 @@
       "radiant": false,
       "prismStar": false
     },
+    "TEF-78": {
+      "name": "Flutter Mane",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
     "TWM-80": {
       "name": "Abra",
       "category": "pokemon",
@@ -1751,21 +1771,21 @@
       "radiant": false,
       "prismStar": false
     },
-    "SCR-14": {
-      "name": "Hydrapple ex",
+    "ASC-8": {
+      "name": "Chikorita",
       "category": "pokemon",
       "standard": true,
-      "basicPokemon": false,
+      "basicPokemon": true,
       "basicEnergy": false,
       "aceSpec": false,
       "radiant": false,
       "prismStar": false
     },
-    "MEG-8": {
-      "name": "Chikorita",
+    "ASC-9": {
+      "name": "Bayleef",
       "category": "pokemon",
       "standard": true,
-      "basicPokemon": true,
+      "basicPokemon": false,
       "basicEnergy": false,
       "aceSpec": false,
       "radiant": false,
@@ -1783,6 +1803,16 @@
     },
     "MEG-10": {
       "name": "Meganium",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "SCR-14": {
+      "name": "Hydrapple ex",
       "category": "pokemon",
       "standard": true,
       "basicPokemon": false,
@@ -1811,11 +1841,41 @@
       "radiant": false,
       "prismStar": false
     },
-    "ASC-8": {
+    "PRE-86": {
+      "name": "Regigigas",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "MEG-8": {
       "name": "Chikorita",
       "category": "pokemon",
       "standard": true,
       "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "SCR-114": {
+      "name": "Hoothoot",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "SCR-115": {
+      "name": "Noctowl",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": false,
       "basicEnergy": false,
       "aceSpec": false,
       "radiant": false,
@@ -1828,26 +1888,6 @@
       "basicPokemon": true,
       "basicEnergy": false,
       "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "ASC-9": {
-      "name": "Bayleef",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "PRE-116": {
-      "name": "Max Rod",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": true,
       "radiant": false,
       "prismStar": false
     },
@@ -1914,36 +1954,6 @@
     "CRI-84": {
       "name": "Bubbly Water Energy",
       "category": "energy",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "PRE-35": {
-      "name": "Duskull",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "PRE-36": {
-      "name": "Dusclops",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
-    "PRE-37": {
-      "name": "Dusknoir",
-      "category": "pokemon",
       "standard": true,
       "basicPokemon": false,
       "basicEnergy": false,
@@ -2241,16 +2251,6 @@
       "radiant": false,
       "prismStar": false
     },
-    "TEF-147": {
-      "name": "Explorer's Guidance",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
     "PBL-35": {
       "name": "Spiritomb",
       "category": "pokemon",
@@ -2271,16 +2271,6 @@
       "radiant": false,
       "prismStar": false
     },
-    "POR-82": {
-      "name": "Pokémon Catcher",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
     "SSP-164": {
       "name": "Brilliant Blender",
       "category": "trainer",
@@ -2291,21 +2281,31 @@
       "radiant": false,
       "prismStar": false
     },
-    "30C-100": {
-      "name": "Yveltal",
-      "category": "pokemon",
+    "TEF-147": {
+      "name": "Explorer's Guidance",
+      "category": "trainer",
       "standard": true,
-      "basicPokemon": true,
+      "basicPokemon": false,
       "basicEnergy": false,
       "aceSpec": false,
       "radiant": false,
       "prismStar": false
     },
-    "POR-79": {
-      "name": "Naveen",
+    "TWM-145": {
+      "name": "Carmine",
       "category": "trainer",
       "standard": true,
       "basicPokemon": false,
+      "basicEnergy": false,
+      "aceSpec": false,
+      "radiant": false,
+      "prismStar": false
+    },
+    "CRI-70": {
+      "name": "Patrat",
+      "category": "pokemon",
+      "standard": true,
+      "basicPokemon": true,
       "basicEnergy": false,
       "aceSpec": false,
       "radiant": false,
@@ -2431,16 +2431,6 @@
       "radiant": false,
       "prismStar": false
     },
-    "TWM-146": {
-      "name": "Community Center",
-      "category": "trainer",
-      "standard": true,
-      "basicPokemon": false,
-      "basicEnergy": false,
-      "aceSpec": false,
-      "radiant": false,
-      "prismStar": false
-    },
     "MEG-118": {
       "name": "Iron Defender",
       "category": "trainer",
@@ -2538,16 +2528,6 @@
       "basicPokemon": false,
       "basicEnergy": false,
       "aceSpec": true,
-      "radiant": false,
-      "prismStar": false
-    },
-    "TEF-78": {
-      "name": "Flutter Mane",
-      "category": "pokemon",
-      "standard": true,
-      "basicPokemon": true,
-      "basicEnergy": false,
-      "aceSpec": false,
       "radiant": false,
       "prismStar": false
     },

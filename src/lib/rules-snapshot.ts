@@ -13,7 +13,7 @@ export function buildRulesCatalog(cards: Card[], now = Date.now()) {
   return { checkedAt, cards: Object.fromEntries([...rules].map(([key, { checkedAt: _checkedAt, ...value }]) => [key, value])) };
 }
 
-export function prepareSnapshot(meta: Meta, entries: [string, Deck[]][]) {
+export function prepareSnapshot(meta: Meta, entries: (readonly [string, Deck[]])[]) {
   if (!meta.archetypes.length || meta.archetypes.some(a => !entries.find(([id, decks]) => id === a.id && decks.length))) {
     throw new Error("A fonte retornou amostra incompleta; os arquivos existentes foram preservados.");
   }

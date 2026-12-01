@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { validateDeck, exportDeck } from "./decks";
 import { getCardRules, rulesMaxAge } from "./card-catalog";
-import { parseCardRules, parseRuleNames } from "./card-catalog-server";
+import { enrichCards, parseCardRules, parseRuleNames } from "./card-catalog-server";
+import { buildRulesCatalog, prepareSnapshot } from "./rules-snapshot";
 import type { Card, CardRules } from "./types";
 
 const checkedAt = "2026-11-30T12:00:00.000Z", now = Date.parse(checkedAt);
@@ -38,6 +39,25 @@ test("user-controlled basicEnergy flag cannot exempt trainers or special Energy 
 });
 test("exports cannot claim 60 for invalid lists, even outside the UI", () => {
   assert.throws(() => exportDeck([]), /Ajuste para 60/);
+});
+test("empty or unverified refreshes cannot prepare a replacement snapshot", () => {
+  assert.throws(() => buildRulesCatalog([]), /vazio/);
+  assert.throws(() => buildRulesCatalog([{ ...card("Unknown", 1), rules: undefined }], now), /não verificadas/);
+  assert.throws(() => prepareSnapshot({ archetypes: [], fetchedAt: checkedAt, source: "", period: "", stale: false }, []), /incompleta/);
+});
+test("expired catalog entries refresh from exact-printing metadata before generation", async t => {
+  const requested: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    const query = new URL(url).searchParams.get("q")!;
+    requested.push(query);
+    const html = query.startsWith("is:") ? '<table class="card-list"><tr><td>SET</td><td>1</td><td>Other</td></tr></table>' : '<div class="card-profile"><span class="card-text-name"><a href="/cards/en/TEST/1">Refreshed</a></span><p class="card-text-type">Pokémon - Basic</p><div class="card-legality-item"><div><a href="/cards/en?q=format:standard">Standard</a></div><div>legal</div></div></div>';
+    return new Response(html);
+  });
+  const [refreshed] = await enrichCards([card("Refreshed", 1, { checkedAt: new Date(Date.now() - 2 * rulesMaxAge).toISOString() })]);
+  assert.ok(requested.includes("set:TEST n:1"));
+  assert.equal(refreshed.rules?.standard, true);
+  assert.equal(refreshed.rules?.basicPokemon, true);
+  assert.ok(getCardRules(refreshed));
 });
 test("card database parsing distinguishes Basic Energy, evolutions, and international Standard from JP", () => {
   const labels = { aceSpec: new Set(["Stamp"]), radiant: new Set<string>(), prismStar: new Set<string>() };

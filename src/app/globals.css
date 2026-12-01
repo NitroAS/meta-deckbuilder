@@ -41,3 +41,60 @@
 @media(max-width:1190px){.deck-sections.list{grid-template-columns:1fr 1fr}.deck-sections.list .deck-category:last-child{grid-column:1/-1}}
 @media(max-width:700px){.first-deck-guide{padding:18px}.first-deck-guide ol{grid-template-columns:1fr;gap:14px}.first-deck-guide h2{font-size:17px}.hero-start{font-size:12px}.hero{min-height:340px}.hero-art{display:none}.hero-copy{max-width:100%}.hero-pills{flex-wrap:wrap}.archetype-name{font-size:12px}.deck-sections.list{grid-template-columns:1fr}.result-heading{gap:10px}.result-heading>div:first-child{min-width:0}.quantity-control button{min-width:34px;min-height:36px}.result-actions button{min-height:44px}.result-footer p{width:100%}.source-banner{flex-wrap:wrap}.source-banner>a{margin-left:29px}}
 .request-status{margin:0 0 18px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:12px;line-height:1.6}.request-status button,.pending-request button{border:0;background:transparent;color:var(--green);text-decoration:underline;padding:4px;font-weight:700}.pending-request{font-size:12px;line-height:1.6}.clear-search{border:0;background:transparent;color:var(--muted);display:flex;padding:4px}.search-field input{min-width:0}
+
+
+.mobile-selection { display: none; }
+.toast > span { min-width: 0; }
+.toast button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid #8aa573; border-radius: 6px; color: inherit; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  /* Keep the collection reachable even from the end of a long decklist. */
+  .sidebar { position: static; width: 100%; padding: 16px 20px; border-right: 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
+  .brand { font-size: 24px; letter-spacing: -1px; padding: 0; }
+  .brand-icon { width: 30px; height: 30px; margin-right: 7px; border-radius: 9px; }
+  .brand-icon svg { width: 18px; }
+  .brand-dot { display: inline; }
+  .sidebar nav { position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin: 0; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 18px #1e302b0a; }
+  .sidebar .nav-item { min-height: 48px; padding: 10px; font-size: 12px; gap: 8px; justify-content: center; }
+  .sidebar .nav-item > svg { width: 20px; height: 20px; }
+  .sidebar .nav-count { display: inline-block !important; margin-left: 0; }
+  .sidebar .nav-item:last-child { display: none; }
+  .main-shell { margin-left: 0; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .hero { min-height: 0; }
+  .mobile-selection { position: sticky; top: 8px; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #c9d7b4; border-radius: 8px; background: #f0f5e5; box-shadow: 0 3px 12px #1e302b0a; }
+  .mobile-selection > span { min-width: 0; flex: 1; color: #657457; font-size: 10px; }
+  .mobile-selection strong { display: block; color: var(--ink); font-size: 13px; overflow-wrap: anywhere; margin-top: 3px; }
+  .mobile-selection a { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 10px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 12px; white-space: nowrap; }
+  #generator { scroll-margin-top: 12px; }
+  .search-field { min-height: 44px; }
+  .search-field input, .select-wrap select, .deck-name input { font-size: 16px; }
+  .quantity-control button, .grid .quantity-control button, .view-toggle button, .saved-card button, .modal-close, .help-button, .clear-search { min-width: 44px; min-height: 44px; justify-content: center; align-items: center; }
+  .quantity-control, .grid .quantity-control { gap: 4px; flex-shrink: 0; }
+  .quantity-control span, .grid .quantity-control span { width: 18px; }
+  .card-entry-name { min-width: 0; overflow-wrap: anywhere; min-height: 44px; }
+  .result-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .result-actions button, .result-actions button:first-child { display: flex; justify-content: center; min-height: 44px; font-size: 12px; }
+  .result-heading { flex-wrap: wrap; }
+  .deck-name { flex-wrap: wrap; }
+  .deck-name input { flex: 1; width: 100%; min-width: 100px; min-height: 44px; }
+  .deck-name .valid-count, .deck-name .invalid-count { white-space: nowrap; }
+  .view-toggle { margin-top: 0; }
+  .saved-card > div button:first-child { flex: 1; justify-content: flex-start; }
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); left: 50%; width: max-content; max-width: calc(100vw - 24px); flex-wrap: wrap; font-size: 12px; padding: 12px 16px; }
+  .toast > span { flex: 1; }
+  .toast button { flex-basis: 100%; justify-content: center; }
+  dialog { max-height: calc(100dvh - 32px); }
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  /* Leave the generate action clear of bottom navigation at the shortcut. */
+  #generator { padding: 20px; }
+  #generator .panel-topline { margin-bottom: 8px; }
+  #generator .mini-flask { width: 20px; height: 20px; }
+  #generator .mini-flask svg { width: 15px; height: 15px; }
+  #generator .panel-intro { margin-bottom: 12px; }
+  #generator .preference-label { margin-top: 16px; }
+  #generator .mode-options { gap: 6px; }
+  #generator .mode-option { padding: 10px 12px; }
+  #generator .generate-button { margin-top: 14px; }
+}

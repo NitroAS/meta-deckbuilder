@@ -36,3 +36,29 @@ test("the 51st save is rejected without evicting any existing deck", () => {
   assert.equal(storage.getItem(), before);
   assert.equal(readSaved(storage).length, 50);
 });
+
+test("rapid saves of an unchanged list do not create duplicate decks", () => {
+  const storage = memoryStorage();
+  const first = item("first");
+  addSaved(storage, first);
+  addSaved(storage, { ...first, key: "second-click" });
+  assert.equal(readSaved(storage).length, 1);
+  assert.equal(readSaved(storage)[0].key, "first");
+});
+
+test("malformed nested saved data is reported without dropping or overwriting it", () => {
+  const storage = memoryStorage();
+  const corrupt = JSON.stringify([item("valid"), { ...item("broken"), cards: [null] }]);
+  storage.setItem("metalab-decks", corrupt);
+  assert.throws(() => readSaved(storage), /inválida/);
+  assert.throws(() => addSaved(storage, item("new")), /inválida/);
+  assert.equal(storage.getItem(), corrupt);
+});
+
+test("the same list saved under another objective retains its generation metadata", () => {
+  const storage = memoryStorage();
+  const consensus = item("consensus");
+  addSaved(storage, consensus);
+  addSaved(storage, { ...consensus, key: "competitive", generated: { ...consensus.generated, mode: "competitive" } });
+  assert.deepEqual(readSaved(storage).map(saved => saved.generated.mode), ["competitive", "consensus"]);
+});

@@ -28,7 +28,7 @@ export function parseCardRules(html: string, labels: Labels, checkedAt: string):
 }
 async function read(query: string, display: "list" | "full", signal: AbortSignal) {
   const params = new URLSearchParams({ q: query, display, show: "all", unique: "prints" });
-  const response = await fetch(`${origin}/cards/en?${params}`, { signal, next: { revalidate: 3600 }, headers: { "User-Agent": "MetaLab/1.0 (Pokemon TCG deck reference)" } });
+  const response = await fetch(`${origin}/cards/en?${params}`, { signal, cache: "no-store", headers: { "User-Agent": "MetaLab/1.0 (Pokemon TCG deck reference)" } });
   if (!response.ok) throw new Error("Não foi possível verificar as regras das cartas.");
   return response.text();
 }

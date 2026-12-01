@@ -43,7 +43,8 @@ test("changing the field changes the structural package, not only the report tex
 
 test("every restructure preserves the donor's exact Pokemon/energy package and non-flex Trainers", () => {
   let restructures = 0;
-  for (const lists of Object.values(decks)) for (const profile of [undefined, { "339": 100 }, { "284": 100 }]) {
+  const profiles: (Record<string, number> | undefined)[] = [undefined, { "339": 100 }, { "284": 100 }];
+  for (const lists of Object.values(decks)) for (const profile of profiles) {
     const field = normalizeField(snapshot.meta.archetypes, profile);
     const result = synthesizeDeck(lists, field);
     assert.equal(countCards(result.cards), 60);

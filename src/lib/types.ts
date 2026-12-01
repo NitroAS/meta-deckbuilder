@@ -1,5 +1,6 @@
 export type Category = "pokemon" | "trainer" | "energy";
-export type Card = { id: string; name: string; set: string; number: string; category: Category; quantity: number; image: string; basicEnergy: boolean };
+export type CardRules = { name: string; category: Category; basicPokemon: boolean; basicEnergy: boolean; standard: boolean; aceSpec: boolean; radiant: boolean; prismStar: boolean; checkedAt: string };
+export type Card = { id: string; name: string; set: string; number: string; category: Category; quantity: number; image: string; basicEnergy: boolean; rules?: CardRules };
 export type Archetype = { id: string; name: string; rank: number; points: number; share: number; sprites: string[] };
 export type Source = { id: string; player: string; event: string; date: string; place: number; url: string };
 export type Deck = Source & { cards: Card[] };

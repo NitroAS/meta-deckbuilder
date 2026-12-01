@@ -77,13 +77,22 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
     setModified(true);
   }
   function save() {
-    if (!generated || issues.length) return;
+    if (!generated) return;
+    const currentIssues = validateDeck(cards);
+    if (currentIssues.length) { setError(currentIssues.join(" ")); return; }
     const item: Saved = { key: crypto.randomUUID(), name: deckName.trim() || "Meu deck", generated, cards, savedAt: new Date().toISOString() };
     try { setSaved(addSaved(localStorage, item)); setNotice("Deck salvo neste navegador."); }
     catch (e) { setError(e instanceof Error && e.message.includes("50 decks") ? e.message : "Não foi possível salvar neste navegador. Exporte a lista para guardar uma cópia."); }
   }
-  async function copy() { try { await navigator.clipboard.writeText(exportDeck(cards)); setNotice("Lista copiada! Pronta para importar no TCG Live."); } catch { setError("A cópia foi bloqueada pelo navegador. Use Baixar .txt."); } }
+  async function copy() {
+    const currentIssues = validateDeck(cards);
+    if (currentIssues.length) { setError(currentIssues.join(" ")); return; }
+    try { await navigator.clipboard.writeText(exportDeck(cards)); setNotice("Lista copiada! Pronta para importar no TCG Live."); }
+    catch { setError("A cópia foi bloqueada pelo navegador. Use Baixar .txt."); }
+  }
   function download() {
+    const currentIssues = validateDeck(cards);
+    if (currentIssues.length) { setError(currentIssues.join(" ")); return; }
     const url = URL.createObjectURL(new Blob([exportDeck(cards)], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a"); link.href = url; link.download = `${deckName.replace(/[^\p{L}\p{N}-]/gu, "-") || "deck"}.txt`; link.click(); URL.revokeObjectURL(url);
   }
@@ -131,7 +140,7 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
           {generated.stale && <p className="stale-warning">O Limitless não retornou listas recentes nesta consulta. Exibindo snapshot de {formatDate(generated.fetchedAt)}; confira a fonte antes de competir.</p>}
           <div className={`deck-sections ${view}`}>{categories.map(category => <div className="deck-category" key={category.id}><h3><span className={`category-dot ${category.id}`} />{category.label}<span>{countCards(cards.filter(c => c.category === category.id))}</span></h3><div className="category-cards">{cards.filter(c => c.category === category.id).map(card => <div className={`deck-card-entry ${card.quantity === 0 ? "removed-card" : ""}`} key={card.id}>{view === "grid" && <button className="card-image-button" onClick={() => setZoom(card)} aria-label={`Ampliar ${card.name}`}><Image src={card.image || "/icon.svg"} alt={card.name} width={170} height={238} unoptimized /></button>}<button className="card-entry-name" onClick={() => setZoom(card)}><strong>{card.name}</strong><small>{card.set} {card.number}</small></button><div className="quantity-control"><button aria-label={`Remover uma ${card.name}`} disabled={card.quantity === 0} onClick={() => adjust(card.id, -1)}><Minus size={12} /></button><span>{card.quantity}</span><button aria-label={`Adicionar uma ${card.name}`} disabled={card.quantity >= (card.basicEnergy ? 60 : 4)} onClick={() => adjust(card.id, 1)}><Plus size={12} /></button></div></div>)}</div></div>)}</div>
           {issues.length > 0 && <div className="validation-errors" role="alert">{issues.map(issue => <p key={issue}>{issue}</p>)}</div>}
-          <div className="result-footer"><p><ShieldCheck size={16} />{issues.length ? "Ajuste a lista para exportar." : "60 cartas · Limite de cópias conferido"}<small>A legalidade é a do torneio de origem. Alterações não verificam regras especiais ou rotação.</small></p><div className="result-actions"><button onClick={() => { setCards(generated.deck.cards); setModified(false); }} disabled={!modified}>Restaurar</button><button onClick={save} disabled={issues.length > 0}><Bookmark size={16} />Salvar</button><button onClick={download} disabled={issues.length > 0}><ArrowDownToLine size={16} />Baixar .txt</button><button className="primary-button" onClick={copy} disabled={issues.length > 0}><Copy size={16} />Copiar lista</button></div></div>
+          <div className="result-footer"><p><ShieldCheck size={16} />{issues.length ? "Ajuste a lista para exportar." : "Standard · 60 cartas · Básico, cópias e regras conferidos"}<small>Standard consultado nas últimas 24 h. Gere novamente para atualizar a verificação.</small></p><div className="result-actions"><button onClick={() => { setCards(generated.deck.cards); setModified(false); }} disabled={!modified}>Restaurar</button><button onClick={save} disabled={issues.length > 0}><Bookmark size={16} />Salvar</button><button onClick={download} disabled={issues.length > 0}><ArrowDownToLine size={16} />Baixar .txt</button><button className="primary-button" onClick={copy} disabled={issues.length > 0}><Copy size={16} />Copiar lista</button></div></div>
         </section>}
         <footer className="page-footer"><span className="footer-brand">meta<strong>lab.</strong></span><p>Feito para quem joga. Baseado em quem compete.</p><a href="https://limitlesstcg.com" target="_blank" rel="noreferrer">Dados por Limitless TCG <ArrowUpRight size={13} /></a><small>Projeto independente. Não afiliado à Pokémon, Nintendo, Creatures ou Limitless. Imagens e marcas pertencem aos seus respectivos titulares.</small></footer>
       </main>

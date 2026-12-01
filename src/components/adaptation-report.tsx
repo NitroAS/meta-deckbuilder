@@ -16,7 +16,7 @@ function CardGallery({ cards, sign = "", onPreview }: { cards: Card[]; sign?: st
 
 export function AdaptationReport({ adaptation: a, edited, onPreview }: { adaptation: Adaptation; edited: boolean; onPreview: (card: Card) => void }) {
   const synthesis = a.synthesis;
-  const outcome = synthesis?.outcome === "restructured" ? "estrutura reconstruída" : a.changes.length ? "techs para o cenário" : "estrutura mantida";
+  const outcome = synthesis?.outcome === "restructured" ? "estrutura reconstruída" : synthesis?.outcome === "refined" ? "proporções recalibradas" : a.changes.length ? "techs para o cenário" : "estrutura mantida";
   return <section className="adapt-report" aria-labelledby="adapt-report-title">
     <span className="section-kicker">PLANO CONTRA O META INTEIRO</span>
     <h3 id="adapt-report-title">{a.archetypeName} · {outcome}</h3>
@@ -24,7 +24,7 @@ export function AdaptationReport({ adaptation: a, edited, onPreview }: { adaptat
     {a.automatic && <p>A escolha automática compara as três primeiras opções com cobertura suficiente e prioriza uma composição nova entre elas. O maior índice histórico, sozinho, não decide a lista.</p>}
     {synthesis && <div className="synthesis-summary">
       <span><strong>{synthesis.novel ? "Nova na amostra" : "Composição já publicada"}</strong><small>{synthesis.novel ? "Não repete as 60 cartas de nenhuma lista analisada." : "Sem combinação inédita segura; nenhuma novidade foi inventada."}</small></span>
-      <span><strong>{synthesis.changedCopies} cartas redistribuídas</strong><small>Comparação por nome com a lista-base, não por arte.</small></span>
+      <span><strong>{synthesis.changedCopies} {synthesis.changedCopies === 1 ? "carta redistribuída" : "cartas redistribuídas"}</strong><small>Comparação por nome com a lista-base, não por arte.</small></span>
       <span><strong>{synthesis.outcome === "restructured" ? "Pacote completo" : "Motor preservado"}</strong><small>{synthesis.outcome === "restructured" ? "Pokémon, energias e motor vêm juntos da doadora." : "Trocas pontuais, sem reconstruir o motor."}</small></span>
     </div>}
 

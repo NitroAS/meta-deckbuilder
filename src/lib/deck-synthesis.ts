@@ -90,6 +90,16 @@ function summarize(base: Deck, cards: Card[], decks: Deck[], strategy: BuildStra
   return { strategy, outcome, novel: !decks.some(d => composition(d.cards) === composition(cards)), changedCopies: countCards(cardDifference(base.cards, cards)), preserved, ...(structure ? { structure } : {}) };
 }
 
+function builtResult(base: Deck, frame: Deck, anchor: Deck, cards: Card[], ranked: Deck[], field: FieldWeight[], restructured: boolean) {
+  const reasons = presentTechs(frame.cards, field);
+  const targets = [...new Set(reasons.flatMap(r => r.targets))];
+  const changes: TechChange[] = [];
+  if (restructured) changes.push({ kind: "structure", name: "Reestruturação do deck", reason: `Pokémon, energias e motor de Treinadores vêm juntos da lista de ${frame.player}, preservando linhas evolutivas e custos de energia. O pacote inclui ${reasons.map(r => r.name).join(" e ")} para o campo esperado. É uma hipótese de construção, não uma melhora medida.`, targets, added: cardDifference(base.cards, frame.cards), removed: cardDifference(frame.cards, base.cards), source: sourceOf(frame), cardSource: reasons[0].cardSource });
+  changes.push({ kind: "consistency", name: "Ajuste dos slots flexíveis", reason: "Quantidades combinadas entre duas listas reais do mesmo arquétipo. Busca, compra, recuperação, estádios, ACE SPEC, Pokémon e energias da estrutura foram preservados; as cartas abaixo disputam os mesmos slots. A fonte comprova as cartas e os intervalos de quantidade, não o desempenho desta mistura.", targets, added: cardDifference(frame.cards, cards), removed: cardDifference(cards, frame.cards), source: sourceOf(anchor), cardSource: sourceOf(anchor).url });
+  const structure = { source: sourceOf(frame), pokemon: frame.cards.filter(c => c.category === "pokemon"), energy: frame.cards.filter(c => c.category === "energy"), reasons: reasons.map(({ name, reason, cardSource }) => ({ name, reason, cardSource })) };
+  return { base, cards, changes, retained: reasons.map(({ name, reason }) => ({ name, reason })), warnings: [restructured ? "A nova composição difere das listas da amostra, mas ainda precisa ser testada em partidas. Reestruturar pode reduzir outras opções da lista-base." : "O motor da base já contém techs para este campo. Foram recalibrados apenas slots flexíveis, sem fingir uma troca de estrutura ou adicionar um pacote sem justificativa."], synthesis: summarize(base, cards, ranked, "rebuild", restructured ? "restructured" : "refined", structure) };
+}
+
 export function synthesizeDeck(decks: Deck[], field: FieldWeight[], strategy: BuildStrategy = "rebuild") {
   const ranked = rankDecks(decks, "consensus");
   if (!ranked.length) throw new Error("Sem lista-base válida para adaptar.");
@@ -100,8 +110,13 @@ export function synthesizeDeck(decks: Deck[], field: FieldWeight[], strategy: Bu
       .filter(({ reasons }) => reasons.length > 0)
       .sort((a, b) => b.reasons.reduce((n, r) => n + r.pressure, 0) - a.reasons.reduce((n, r) => n + r.pressure, 0) || a.deck.place - b.deck.place);
     const baselinePressure = presentTechs(base.cards, field).reduce((n, r) => n + r.pressure, 0);
+    const baselineQuantities = quantities(base.cards);
     for (const { deck: frame, reasons } of frames) {
       if (frame.id === base.id || reasons.reduce((n, r) => n + r.pressure, 0) < baselinePressure) continue;
+      // A different engine is justified by ADDITIONAL field-relevant capacity,
+      // not merely a tech already present in exactly the same quantity in base.
+      const frameQuantities = quantities(frame.cards);
+      if (!reasons.some(r => (frameQuantities.get(r.name) ?? 0) > (baselineQuantities.get(r.name) ?? 0))) continue;
       // A restructure changes a real Pokemon/energy package, not only artwork.
       const frameCore = frame.cards.filter(c => c.category !== "trainer");
       const baseCore = base.cards.filter(c => c.category !== "trainer");
@@ -110,13 +125,17 @@ export function synthesizeDeck(decks: Deck[], field: FieldWeight[], strategy: Bu
         if (anchor.id === frame.id) continue;
         const cards = blendTrainers(frame, anchor, frameWeight);
         if (!cards || validateDeck(cards).length || published.has(composition(cards))) continue;
-        const added = cardDifference(base.cards, frame.cards), removed = cardDifference(frame.cards, base.cards);
-        const adjustmentAdded = cardDifference(frame.cards, cards), adjustmentRemoved = cardDifference(cards, frame.cards);
-        const targets = [...new Set(reasons.flatMap(r => r.targets))];
-        const changes: TechChange[] = [{ kind: "structure", name: "Reestruturação do deck", reason: `Pokémon, energias e motor de Treinadores vêm juntos da lista de ${frame.player}, preservando linhas evolutivas e custos de energia. O pacote inclui ${reasons.map(r => r.name).join(" e ")} para o campo esperado. É uma hipótese de construção, não uma melhora medida.`, targets, added, removed, source: sourceOf(frame), cardSource: reasons[0].cardSource },
-          { kind: "consistency", name: "Ajuste dos slots flexíveis", reason: "Quantidades combinadas entre duas listas reais do mesmo arquétipo. Busca, compra, recuperação, estádios, ACE SPEC, Pokémon e energias da estrutura foram preservados; as cartas abaixo disputam os mesmos slots. A fonte comprova as cartas e proporções, não o desempenho desta mistura.", targets, added: adjustmentAdded, removed: adjustmentRemoved, source: sourceOf(anchor), cardSource: sourceOf(anchor).url }];
-        const structure = { source: sourceOf(frame), pokemon: frame.cards.filter(c => c.category === "pokemon"), energy: frame.cards.filter(c => c.category === "energy"), reasons: reasons.map(({ name, reason, cardSource }) => ({ name, reason, cardSource })) };
-        return { base, cards, changes, retained: reasons.map(({ name, reason }) => ({ name, reason })), warnings: ["A nova composição difere das listas da amostra, mas ainda precisa ser testada em partidas. Reestruturar pode reduzir outras opções da lista-base."], synthesis: summarize(base, cards, ranked, strategy, "restructured", structure) };
+        return builtResult(base, frame, anchor, cards, ranked, field, true);
+      }
+    }
+    // Live best-result samples may omit a particular evolution variant. If base
+    // already carries the relevant counter, refine supported flexible slots
+    // around that intact motor rather than add an unrelated Pokemon package.
+    if (presentTechs(base.cards, field).length) {
+      for (const anchor of ranked) for (const frameWeight of [0.5, 0.75, 0.25]) {
+        if (anchor.id === base.id) continue;
+        const cards = blendTrainers(base, anchor, frameWeight);
+        if (cards && !validateDeck(cards).length && !published.has(composition(cards))) return builtResult(base, base, anchor, cards, ranked, field, false);
       }
     }
   }

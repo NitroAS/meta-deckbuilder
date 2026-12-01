@@ -5,6 +5,7 @@ import rulesCatalog from "../data/card-rules.json";
 import matchupData from "../data/matchups-snapshot.json";
 import { cardDifference, composition, synthesizeDeck } from "./deck-synthesis";
 import { normalizeField, recommendArchetypes } from "./meta-adaptation";
+import { presetWeights } from "./field-presets";
 import { countCards, exportDeck, validateDeck } from "./decks";
 import { isGenerated } from "./client-data";
 import type { Card, Deck } from "./types";
@@ -44,6 +45,24 @@ test("changing the field changes the structural package, not only the report tex
   assert.ok(pult.cards.some(c => c.name === "Dusclops"));
 });
 
+test("real 60-percent UI presets differ even when the live sample omits the Dusknoir variant", () => {
+  const lists = decks["284"].filter(d => !d.cards.some(c => c.name === "Dusknoir"));
+  const boxWeights = presetWeights(snapshot.meta.archetypes, "339");
+  const pultWeights = presetWeights(snapshot.meta.archetypes, "284");
+  assert.equal(boxWeights["339"], 60);
+  assert.equal(pultWeights["284"], 60);
+  const box = synthesizeDeck(lists, normalizeField(snapshot.meta.archetypes, boxWeights));
+  const pult = synthesizeDeck(lists, normalizeField(snapshot.meta.archetypes, pultWeights));
+  assert.notEqual(composition(box.cards), composition(pult.cards));
+  assert.equal(box.synthesis.outcome, "restructured");
+  assert.equal(pult.synthesis.outcome, "refined");
+  assert.equal(pult.synthesis.novel, true);
+  assert.equal(pult.synthesis.structure?.source.id, pult.base.id);
+  assert.ok(pult.synthesis.structure?.reasons.some(r => r.name === "Munkidori"));
+  assert.equal(pult.cards.some(c => c.name === "Dudunsparce ex"), false);
+  assert.deepEqual(signature(pult.cards.filter(c => c.category !== "trainer")), signature(pult.base.cards.filter(c => c.category !== "trainer")));
+});
+
 test("every restructure preserves the donor's exact Pokemon/energy package and non-flex Trainers", () => {
   let restructures = 0;
   const profiles: (Record<string, number> | undefined)[] = [undefined, { "339": 100 }, { "284": 100 }];
@@ -59,7 +78,7 @@ test("every restructure preserves the donor's exact Pokemon/energy package and n
     if (!structure) continue;
     restructures++;
     const donor = lists.find(d => d.id === structure.source.id)!;
-    const anchor = lists.find(d => d.id === result.changes[1].source.id)!;
+    const anchor = lists.find(d => d.id === result.changes.at(-1)!.source.id)!;
     assert.deepEqual(signature(result.cards.filter(c => c.category !== "trainer")), signature(donor.cards.filter(c => c.category !== "trainer")));
     assert.deepEqual(signature([...structure.pokemon, ...structure.energy]), signature(donor.cards.filter(c => c.category !== "trainer")));
     const flexible = new Set(["Boss's Orders", "Counter Catcher", "Crushing Hammer", "Enhanced Hammer", "Special Red Card", "Switch", "Pokégear 3.0", "Pokémon Catcher", "Hand Trimmer"]);

@@ -8,7 +8,7 @@ export type Recommendation = { id: string; name: string; score: number; coverage
 export type BuildStrategy = "tech" | "rebuild";
 export type TechChange = { name: string; reason: string; targets: string[]; added: Card[]; removed: Card[]; source: Source; cardSource: string; kind?: "tech" | "structure" | "consistency" };
 export type Synthesis = {
-  strategy: BuildStrategy; outcome: "restructured" | "teched" | "unchanged";
+  strategy: BuildStrategy; outcome: "restructured" | "refined" | "teched" | "unchanged";
   novel: boolean; changedCopies: number; preserved: Card[];
   structure?: { source: Source; pokemon: Card[]; energy: Card[]; reasons: { name: string; reason: string; cardSource: string }[] };
 };

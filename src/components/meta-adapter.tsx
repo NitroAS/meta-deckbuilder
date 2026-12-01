@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight, Loader2, SlidersHorizontal, Sparkles } from "lucide-react";
 import type { Meta } from "@/lib/types";
 import type { BuildStrategy } from "@/lib/adaptation-types";
+import { presetWeights } from "@/lib/field-presets";
 export { AdaptationReport } from "./adaptation-report";
 
 type Props = { meta: Meta; busy: boolean; onGenerate: (id: string, weights: Record<string, number> | undefined, strategy: BuildStrategy) => Promise<void>; onCancel: () => void };
@@ -15,8 +16,7 @@ export function MetaAdapter({ meta, busy, onGenerate, onCancel }: Props) {
   const [weights, setWeights] = useState<Record<string, number> | undefined>();
   const defaults = Object.fromEntries(meta.archetypes.map(a => [a.id, a.share]));
   function preset(id: string) {
-    const rest = meta.archetypes.filter(a => a.id !== id).reduce((n, a) => n + a.share, 0);
-    setWeights(Object.fromEntries(meta.archetypes.map(a => [a.id, a.id === id ? 60 : Math.round(a.share / rest * 400) / 10])));
+    setWeights(presetWeights(meta.archetypes, id));
   }
   async function generate() {
     setError("");

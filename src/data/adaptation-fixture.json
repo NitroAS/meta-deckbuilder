@@ -1,0 +1,512 @@
+{
+  "base": {
+    "id": "30527",
+    "event": "LAIC 2026–27, São Paulo",
+    "date": "2026-11-20",
+    "player": "Raúl Santander",
+    "place": 19,
+    "url": "https://limitlesstcg.com/decks/list/30527",
+    "cards": [
+      {
+        "id": "TWM-128",
+        "name": "Dreepy",
+        "set": "TWM",
+        "number": "128",
+        "category": "pokemon",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_128_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TWM-129",
+        "name": "Drakloak",
+        "set": "TWM",
+        "number": "129",
+        "category": "pokemon",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_129_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TWM-130",
+        "name": "Dragapult ex",
+        "set": "TWM",
+        "number": "130",
+        "category": "pokemon",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_130_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TWM-95",
+        "name": "Munkidori",
+        "set": "TWM",
+        "number": "95",
+        "category": "pokemon",
+        "quantity": 2,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_095_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "ASC-16",
+        "name": "Budew",
+        "set": "ASC",
+        "number": "16",
+        "category": "pokemon",
+        "quantity": 2,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/ASC/ASC_016_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "ASC-142",
+        "name": "Fezandipiti ex",
+        "set": "ASC",
+        "number": "142",
+        "category": "pokemon",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/ASC/ASC_142_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "POR-62",
+        "name": "Meowth ex",
+        "set": "POR",
+        "number": "62",
+        "category": "pokemon",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/POR/POR_062_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "MEG-119",
+        "name": "Lillie's Determination",
+        "set": "MEG",
+        "number": "119",
+        "category": "trainer",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEG/MEG_119_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "MEG-114",
+        "name": "Boss's Orders",
+        "set": "MEG",
+        "number": "114",
+        "category": "trainer",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEG/MEG_114_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "SCR-133",
+        "name": "Crispin",
+        "set": "SCR",
+        "number": "133",
+        "category": "trainer",
+        "quantity": 2,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SCR/SCR_133_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "POR-84",
+        "name": "Rosa's Encouragement",
+        "set": "POR",
+        "number": "84",
+        "category": "trainer",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/POR/POR_084_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "POR-76",
+        "name": "Judge",
+        "set": "POR",
+        "number": "76",
+        "category": "trainer",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/POR/POR_076_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TEF-144",
+        "name": "Buddy-Buddy Poffin",
+        "set": "TEF",
+        "number": "144",
+        "category": "trainer",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TEF/TEF_144_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "POR-81",
+        "name": "Poké Pad",
+        "set": "POR",
+        "number": "81",
+        "category": "trainer",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/POR/POR_081_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "POR-71",
+        "name": "Crushing Hammer",
+        "set": "POR",
+        "number": "71",
+        "category": "trainer",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/POR/POR_071_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "MEG-131",
+        "name": "Ultra Ball",
+        "set": "MEG",
+        "number": "131",
+        "category": "trainer",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEG/MEG_131_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "ASC-196",
+        "name": "Night Stretcher",
+        "set": "ASC",
+        "number": "196",
+        "category": "trainer",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/ASC/ASC_196_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TWM-165",
+        "name": "Unfair Stamp",
+        "set": "TWM",
+        "number": "165",
+        "category": "trainer",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_165_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "CRI-82",
+        "name": "Special Red Card",
+        "set": "CRI",
+        "number": "82",
+        "category": "trainer",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/CRI/CRI_082_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "DRI-180",
+        "name": "Team Rocket's Watchtower",
+        "set": "DRI",
+        "number": "180",
+        "category": "trainer",
+        "quantity": 2,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/DRI/DRI_180_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "MEG-127",
+        "name": "Risky Ruins",
+        "set": "MEG",
+        "number": "127",
+        "category": "trainer",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEG/MEG_127_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "MEE-13",
+        "name": "Psychic Energy",
+        "set": "MEE",
+        "number": "13",
+        "category": "energy",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEE/MEE_013_R_EN_LG.png",
+        "basicEnergy": true
+      },
+      {
+        "id": "MEE-10",
+        "name": "Fire Energy",
+        "set": "MEE",
+        "number": "10",
+        "category": "energy",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEE/MEE_010_R_EN_LG.png",
+        "basicEnergy": true
+      },
+      {
+        "id": "MEE-15",
+        "name": "Darkness Energy",
+        "set": "MEE",
+        "number": "15",
+        "category": "energy",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEE/MEE_015_R_EN_LG.png",
+        "basicEnergy": true
+      }
+    ]
+  },
+  "donor": {
+    "id": "31380",
+    "event": "LAIC 2026–27, São Paulo",
+    "date": "2026-11-20",
+    "player": "Maximus Sandoval",
+    "place": 30,
+    "url": "https://limitlesstcg.com/decks/list/31380",
+    "cards": [
+      {
+        "id": "TWM-128",
+        "name": "Dreepy",
+        "set": "TWM",
+        "number": "128",
+        "category": "pokemon",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_128_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TWM-129",
+        "name": "Drakloak",
+        "set": "TWM",
+        "number": "129",
+        "category": "pokemon",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_129_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TWM-130",
+        "name": "Dragapult ex",
+        "set": "TWM",
+        "number": "130",
+        "category": "pokemon",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_130_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TEF-128",
+        "name": "Dunsparce",
+        "set": "TEF",
+        "number": "128",
+        "category": "pokemon",
+        "quantity": 2,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TEF/TEF_128_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TEF-129",
+        "name": "Dudunsparce",
+        "set": "TEF",
+        "number": "129",
+        "category": "pokemon",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TEF/TEF_129_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "JTG-121",
+        "name": "Dudunsparce ex",
+        "set": "JTG",
+        "number": "121",
+        "category": "pokemon",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/JTG/JTG_121_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TWM-95",
+        "name": "Munkidori",
+        "set": "TWM",
+        "number": "95",
+        "category": "pokemon",
+        "quantity": 2,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_095_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "ASC-142",
+        "name": "Fezandipiti ex",
+        "set": "ASC",
+        "number": "142",
+        "category": "pokemon",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/ASC/ASC_142_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "POR-62",
+        "name": "Meowth ex",
+        "set": "POR",
+        "number": "62",
+        "category": "pokemon",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/POR/POR_062_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "ASC-16",
+        "name": "Budew",
+        "set": "ASC",
+        "number": "16",
+        "category": "pokemon",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/ASC/ASC_016_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "MEG-119",
+        "name": "Lillie's Determination",
+        "set": "MEG",
+        "number": "119",
+        "category": "trainer",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEG/MEG_119_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "MEG-114",
+        "name": "Boss's Orders",
+        "set": "MEG",
+        "number": "114",
+        "category": "trainer",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEG/MEG_114_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "SCR-133",
+        "name": "Crispin",
+        "set": "SCR",
+        "number": "133",
+        "category": "trainer",
+        "quantity": 2,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SCR/SCR_133_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "POR-76",
+        "name": "Judge",
+        "set": "POR",
+        "number": "76",
+        "category": "trainer",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/POR/POR_076_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "POR-84",
+        "name": "Rosa's Encouragement",
+        "set": "POR",
+        "number": "84",
+        "category": "trainer",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/POR/POR_084_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "POR-81",
+        "name": "Poké Pad",
+        "set": "POR",
+        "number": "81",
+        "category": "trainer",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/POR/POR_081_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "POR-71",
+        "name": "Crushing Hammer",
+        "set": "POR",
+        "number": "71",
+        "category": "trainer",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/POR/POR_071_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TEF-144",
+        "name": "Buddy-Buddy Poffin",
+        "set": "TEF",
+        "number": "144",
+        "category": "trainer",
+        "quantity": 4,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TEF/TEF_144_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "ASC-196",
+        "name": "Night Stretcher",
+        "set": "ASC",
+        "number": "196",
+        "category": "trainer",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/ASC/ASC_196_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "MEG-131",
+        "name": "Ultra Ball",
+        "set": "MEG",
+        "number": "131",
+        "category": "trainer",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEG/MEG_131_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "TWM-165",
+        "name": "Unfair Stamp",
+        "set": "TWM",
+        "number": "165",
+        "category": "trainer",
+        "quantity": 1,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_165_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "MEG-127",
+        "name": "Risky Ruins",
+        "set": "MEG",
+        "number": "127",
+        "category": "trainer",
+        "quantity": 2,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEG/MEG_127_R_EN_LG.png",
+        "basicEnergy": false
+      },
+      {
+        "id": "MEE-13",
+        "name": "Psychic Energy",
+        "set": "MEE",
+        "number": "13",
+        "category": "energy",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEE/MEE_013_R_EN_LG.png",
+        "basicEnergy": true
+      },
+      {
+        "id": "MEE-10",
+        "name": "Fire Energy",
+        "set": "MEE",
+        "number": "10",
+        "category": "energy",
+        "quantity": 3,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEE/MEE_010_R_EN_LG.png",
+        "basicEnergy": true
+      },
+      {
+        "id": "MEE-15",
+        "name": "Darkness Energy",
+        "set": "MEE",
+        "number": "15",
+        "category": "energy",
+        "quantity": 2,
+        "image": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEE/MEE_015_R_EN_LG.png",
+        "basicEnergy": true
+      }
+    ]
+  }
+}

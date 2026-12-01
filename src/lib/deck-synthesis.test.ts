@@ -26,6 +26,9 @@ test("heavy Basic Box builds a novel complete Dunsparce package, not just the pu
   assert.ok(!decks["284"].some(d => composition(d.cards) === composition(result.cards)));
   assert.equal(countCards(result.cards), 60);
   assert.deepEqual(validateDeck(result.cards), []);
+  // Both cited sources run three Boss's Orders; balancing a smaller flexible
+  // budget must not invent a two-copy count outside their observed interval.
+  assert.equal(countCards(result.cards.filter(c => c.name === "Boss's Orders")), 3);
   assert.deepEqual(decks["284"], original);
   assert.match(exportDeck(result.cards), /Total Cards: 60/);
 });
@@ -56,10 +59,17 @@ test("every restructure preserves the donor's exact Pokemon/energy package and n
     if (!structure) continue;
     restructures++;
     const donor = lists.find(d => d.id === structure.source.id)!;
+    const anchor = lists.find(d => d.id === result.changes[1].source.id)!;
     assert.deepEqual(signature(result.cards.filter(c => c.category !== "trainer")), signature(donor.cards.filter(c => c.category !== "trainer")));
     assert.deepEqual(signature([...structure.pokemon, ...structure.energy]), signature(donor.cards.filter(c => c.category !== "trainer")));
     const flexible = new Set(["Boss's Orders", "Counter Catcher", "Crushing Hammer", "Enhanced Hammer", "Special Red Card", "Switch", "Pokégear 3.0", "Pokémon Catcher", "Hand Trimmer"]);
     assert.deepEqual(signature(result.cards.filter(c => c.category === "trainer" && !flexible.has(c.name))), signature(donor.cards.filter(c => c.category === "trainer" && !flexible.has(c.name))));
+    const qty = (cards: Card[], name: string) => countCards(cards.filter(c => c.name === name));
+    for (const name of new Set([...donor.cards, ...anchor.cards].filter(c => c.category === "trainer").map(c => c.name))) {
+      const actual = qty(result.cards, name);
+      assert.ok(actual >= Math.min(qty(donor.cards, name), qty(anchor.cards, name)), `${name} below both sources`);
+      assert.ok(actual <= Math.max(qty(donor.cards, name), qty(anchor.cards, name)), `${name} above both sources`);
+    }
   }
   assert.ok(restructures >= 5, `Only ${restructures} restructures exercised`);
 });

@@ -56,7 +56,8 @@ function blendTrainers(frame: Deck, anchor: Deck, frameWeight: number): Card[] |
   const slots = [...pool].map(([name, card]) => {
     const current = frameQty.get(name) ?? 0, other = anchorQty.get(name) ?? 0;
     const flexible = flexibleTrainers.has(name) && !getCardRules(card)?.aceSpec;
-    const min = flexible ? (current && (name === "Boss's Orders" || name === "Switch") ? 1 : 0) : current;
+    const functionalFloor = current && (name === "Boss's Orders" || name === "Switch") ? 1 : 0;
+    const min = flexible ? Math.max(Math.min(current, other), functionalFloor) : current;
     const max = flexible ? Math.max(current, other) : current;
     const desired = flexible ? current * frameWeight + other * (1 - frameWeight) : current;
     return { card, min, max, desired, quantity: Math.max(min, Math.min(max, Math.round(desired))) };

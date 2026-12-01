@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, BarChart3, Bookmark, Check, ChevronDown, CircleHelp, Copy, ExternalLink, FlaskConical, Grid2X2, Layers3, List, Loader2, Minus, Plus, Search, ShieldCheck, Sparkles, Trash2, Trophy, X, Zap } from "lucide-react";
 import { categories, countCards, exportDeck, validateDeck } from "@/lib/decks";
 import { addSaved, readSaved, savedDecksKey, updateSaved, type Saved } from "@/lib/saved-decks";
+import { isGenerated, isMeta, normalizeSearch, requestJson } from "@/lib/client-data";
 import type { Archetype, Card, Generated, Meta, Mode } from "@/lib/types";
 
 const modes: { id: Mode; title: string; description: string }[] = [
@@ -25,6 +26,9 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
   const [cards, setCards] = useState<Card[]>([]);
   const [saved, setSaved] = useState<Saved[]>([]);
   const [storageReady, setStorageReady] = useState(false);
+  const [storageError, setStorageError] = useState("");
+  const [metaStatus, setMetaStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [metaAttempt, setMetaAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -37,40 +41,55 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
   const resultRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previewRef = useRef<HTMLDialogElement>(null);
+  const generationRef = useRef<AbortController | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
   const archetype = meta.archetypes.find(a => a.id === selected);
   const issues = generated ? validateDeck(cards) : [];
   const total = countCards(cards);
+  const search = normalizeSearch(query);
+  const visibleArchetypes = meta.archetypes.filter(a => normalizeSearch(a.name).includes(search));
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/meta", { signal: controller.signal }).then(r => r.json()).then((next: Meta) => {
-      if (next.archetypes?.length) { setMeta(next); setSelected(current => current || next.archetypes[0].id); }
-    }).catch(() => setMeta(current => ({ ...current, stale: true })));
-    const syncSaved = () => { try { setSaved(readSaved(localStorage)); } catch { /* Storage is optional. */ } };
+    setMetaStatus("loading");
+    requestJson("/api/meta", isMeta, { signal: controller.signal, timeout: 15000 }).then(next => {
+      if (controller.signal.aborted) return;
+      setMeta(next); setSelected(current => next.archetypes.some(a => a.id === current) ? current : next.archetypes[0].id); setMetaStatus("ready");
+    }).catch(() => { if (!controller.signal.aborted) { setMetaStatus("error"); setMeta(current => ({ ...current, stale: true })); } });
+    return () => controller.abort();
+  }, [metaAttempt]);
+  useEffect(() => {
+    const syncSaved = () => { try { setSaved(readSaved(localStorage)); setStorageError(""); } catch { setStorageError("Não foi possível ler seus decks salvos. Os dados existentes não foram alterados. Verifique as permissões do navegador ou use uma cópia exportada."); } };
     syncSaved();
     const onStorage = (event: StorageEvent) => { if (event.key === savedDecksKey || event.key === null) syncSaved(); };
     window.addEventListener("storage", onStorage);
     setStorageReady(true);
-    return () => { controller.abort(); window.removeEventListener("storage", onStorage); };
+    return () => { window.removeEventListener("storage", onStorage); generationRef.current?.abort(); };
   }, []);
+  useEffect(() => { if (error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }, [error]);
   useEffect(() => { if (help) dialogRef.current?.showModal(); else dialogRef.current?.close(); }, [help]);
   useEffect(() => { if (zoom) previewRef.current?.showModal(); else previewRef.current?.close(); }, [zoom]);
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(""), 4000); return () => clearTimeout(timer); }, [notice]);
 
-  function persist(update: (latest: Saved[]) => Saved[]) { try { setSaved(updateSaved(localStorage, update)); return true; } catch { setError("Não foi possível salvar neste navegador. Exporte a lista para guardar uma cópia."); return false; } }
+  function cancelGeneration() { generationRef.current?.abort(); generationRef.current = null; setBusy(false); }
+  function selectArchetype(id: string) { cancelGeneration(); setSelected(id); setError(""); }
+  function selectMode(next: Mode) { cancelGeneration(); setMode(next); setError(""); }
+  function persist(update: (latest: Saved[]) => Saved[]) { try { setSaved(updateSaved(localStorage, update)); setError(""); return true; } catch { setError("Não foi possível salvar neste navegador. Exporte a lista para guardar uma cópia."); return false; } }
   async function generate() {
-    if (!archetype || busy) return;
+    if (!archetype || generationRef.current) return;
+    const controller = new AbortController();
+    generationRef.current = controller;
     setBusy(true); setError("");
     try {
       const index = iterations.current[selected] ?? 0;
-      const response = await fetch(`/api/generate?id=${selected}&mode=${mode}&index=${index}`);
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error ?? "Não foi possível gerar. Tente novamente.");
+      const params = new URLSearchParams({ id: selected, mode, index: String(index) });
+      const data = await requestJson(`/api/generate?${params}`, isGenerated, { signal: controller.signal });
+      if (controller.signal.aborted || generationRef.current !== controller) return;
       setGenerated(data); setCards(data.deck.cards); setDeckName(archetype.name); setModified(false);
       if (mode === "explore") iterations.current[selected] = index + 1;
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
-    } catch (e) { setError(e instanceof Error ? e.message : "Erro ao buscar listas."); }
-    finally { setBusy(false); }
+    } catch (e) { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Erro ao buscar listas."); }
+    finally { if (generationRef.current === controller) { generationRef.current = null; setBusy(false); } }
   }
   function adjust(id: string, delta: number) {
     setCards(current => current.map(card => card.id === id ? { ...card, quantity: Math.max(0, Math.min(card.basicEnergy ? 60 : 4, card.quantity + delta)) } : card));
@@ -81,7 +100,7 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
     const currentIssues = validateDeck(cards);
     if (currentIssues.length) { setError(currentIssues.join(" ")); return; }
     const item: Saved = { key: crypto.randomUUID(), name: deckName.trim() || "Meu deck", generated, cards, savedAt: new Date().toISOString() };
-    try { setSaved(addSaved(localStorage, item)); setNotice("Deck salvo neste navegador."); }
+    try { setSaved(addSaved(localStorage, item)); setError(""); setNotice("Deck salvo neste navegador."); }
     catch (e) { setError(e instanceof Error && e.message.includes("50 decks") ? e.message : "Não foi possível salvar neste navegador. Exporte a lista para guardar uma cópia."); }
   }
   async function copy() {
@@ -103,7 +122,7 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
       <div className="workspace-label">SEU LABORATÓRIO DE DECKS</div>
       <nav aria-label="Navegação principal">
         <button className={tab === "builder" ? "nav-item active" : "nav-item"} onClick={() => setTab("builder")}><Layers3 size={19} />Gerador de decks<span className="nav-marker" /></button>
-        <button className={tab === "saved" ? "nav-item active" : "nav-item"} onClick={() => setTab("saved")}><Bookmark size={19} />Meus decks<span className="nav-count">{saved.length}</span></button>
+        <button className={tab === "saved" ? "nav-item active" : "nav-item"} onClick={() => { cancelGeneration(); setTab("saved"); }}><Bookmark size={19} />Meus decks<span className="nav-count">{saved.length}</span></button>
         <a className="nav-item" href={meta.source} target="_blank" rel="noreferrer"><BarChart3 size={19} />Meta no Limitless<ArrowUpRight size={15} className="nav-external" /></a>
       </nav>
       <div className="sidebar-bottom"><div className="tip-icon"><Zap size={19} /></div><h3>Menos teoria.<br />Mais jogo.</h3><p>O próximo deck da sua jornada começa com dados reais.</p><button onClick={() => setHelp(true)}>Como funciona <ArrowRight size={15} /></button></div>
@@ -113,6 +132,8 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
     <div className="main-shell">
       <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{tab === "builder" ? "Gerador de decks" : "Meus decks"}</strong></div><button className="help-button" onClick={() => setHelp(true)}><CircleHelp size={17} /> Como funciona</button><span className="avatar" aria-label="Treinador">T</span></header>
       <main>
+        {storageError && <div role="alert" className="error-message">{storageError}</div>}
+        {tab === "builder" && <div className="request-status" role="status">{metaStatus === "loading" ? "Atualizando ranking… Você já pode gerar com os dados disponíveis." : metaStatus === "error" ? <>Não foi possível atualizar o ranking. Exibindo dados de {formatDate(meta.fetchedAt)}. <button onClick={() => setMetaAttempt(current => current + 1)}>Tentar novamente</button></> : meta.stale ? <>Limitless indisponível. Exibindo snapshot de {formatDate(meta.fetchedAt)}.</> : "Ranking atualizado."}</div>}
         {tab === "builder" ? <>
           <section className="hero">
             <div className="hero-copy"><div className="eyebrow"><span /> META ATUAL. POSSIBILIDADES REAIS.</div><h1>Seu próximo deck<br />começa no <span>meta.</span></h1><p>Dos melhores torneios para a sua próxima partida.<br className="desktop-break" /> Explore o meta e encontre uma lista para chamar de sua.</p><div className="hero-pills"><span><ShieldCheck size={15} /> Listas reais de torneios</span><span><Layers3 size={15} /> Sempre 60 cartas na geração</span></div></div>
@@ -123,18 +144,18 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
 
           <div className="builder-layout">
             <section className="meta-section"><div className="section-heading"><div><span className="section-kicker">01 / EXPLORE</span><h2>O que está em jogo<span> agora</span></h2><p>Escolha seu arquétipo e encontre seu próximo deck.</p></div><span className="small-tag">STANDARD</span></div>
-              <div className="search-field"><Search size={17} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar um deck..." aria-label="Buscar um deck" /><span>{meta.archetypes.length}</span></div>
+              <div className="search-field"><Search size={17} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar um deck..." aria-label="Buscar um deck" maxLength={200} /><span>{visibleArchetypes.length}</span>{query && <button className="clear-search" onClick={() => setQuery("")} aria-label="Limpar busca"><X size={16} /></button>}</div>
               <div className="table-header"><span>ARQUÉTIPO</span><span>SHARE DE PONTOS <CircleHelp size={12} aria-label="Percentual dos pontos de torneio, não taxa de vitória" /></span></div>
-              <div className="archetype-list">{meta.archetypes.filter(a => a.name.toLowerCase().includes(query.toLowerCase())).map((a, index) => <button key={a.id} className={`archetype ${selected === a.id ? "selected" : ""}`} onClick={() => setSelected(a.id)} aria-pressed={selected === a.id}><span className="rank">{String(a.rank).padStart(2, "0")}</span><Sprite archetype={a} /><span className="archetype-name">{a.name}{index === 0 && !query && <span className="leader-label">META LEADER</span>}</span><span className="share-value">{a.share.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%<span className="share-track"><span style={{ width: `${Math.min(a.share * 2, 100)}%` }} /></span></span><span className="radio-indicator">{selected === a.id && <span />}</span></button>)}</div>
-              {!meta.archetypes.some(a => a.name.toLowerCase().includes(query.toLowerCase())) && <div className="empty-search">Nenhum deck encontrado. Tente outro nome.</div>}
+              <div className="archetype-list">{visibleArchetypes.map((a, index) => <button key={a.id} className={`archetype ${selected === a.id ? "selected" : ""}`} onClick={() => selectArchetype(a.id)} aria-pressed={selected === a.id}><span className="rank">{String(a.rank).padStart(2, "0")}</span><Sprite archetype={a} /><span className="archetype-name">{a.name}{index === 0 && !search && <span className="leader-label">META LEADER</span>}</span><span className="share-value">{a.share.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%<span className="share-track"><span style={{ width: `${Math.min(a.share * 2, 100)}%` }} /></span></span><span className="radio-indicator">{selected === a.id && <span />}</span></button>)}</div>
+              {!visibleArchetypes.length && <div className="empty-search" role="status">Nenhum deck encontrado. Tente outro nome.</div>}
               <div className="data-note"><span className="online-dot" /><span>Consulta: {formatDate(meta.fetchedAt)} · Ranking por pontos, não por taxa de vitória.</span><a href={meta.source} target="_blank" rel="noreferrer" aria-label="Ver ranking no Limitless"><ExternalLink size={13} /></a></div>
             </section>
 
-            <aside className="generator-panel"><div className="panel-topline"><span className="section-kicker">02 / CRIE SUA LISTA</span><span className="mini-flask"><FlaskConical size={17} /></span></div><h2>Do meta para a mesa.</h2><p className="panel-intro">Um ponto de partida competitivo.<br />O seu jeito de jogar vem depois.</p><label className="field-label" htmlFor="archetype">ARQUÉTIPO ESCOLHIDO</label><div className="select-wrap"><select id="archetype" value={selected} onChange={e => setSelected(e.target.value)}>{meta.archetypes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select><ChevronDown size={16} /></div><span className="field-label preference-label">QUAL É O SEU OBJETIVO?</span><div className="mode-options" role="radiogroup" aria-label="Objetivo da lista">{modes.map(option => <label key={option.id} className={`mode-option ${mode === option.id ? "chosen" : ""}`}><input className="radio-indicator mode-radio" type="radio" name="deck-objective" value={option.id} checked={mode === option.id} onChange={() => setMode(option.id)} /><span><strong>{option.title}</strong><small>{option.description}</small></span>{option.id === "consensus" && <Sparkles size={16} />}</label>)}</div><button className="generate-button" onClick={generate} disabled={busy || !selected}>{busy ? <Loader2 size={18} className="spin" /> : <Sparkles size={18} />}{busy ? "Analisando listas..." : "Gerar minha decklist"}{!busy && <ArrowRight size={18} />}</button><p className="generation-note"><ShieldCheck size={13} /> Listas publicadas. Sem cartas inventadas.</p><div className="panel-footer"><span className="mini-info">i</span><p>A geração seleciona uma lista real de 60 cartas. A amostra reúne até 8 listas com melhores colocações no período.</p></div></aside>
+            <aside className="generator-panel"><div className="panel-topline"><span className="section-kicker">02 / CRIE SUA LISTA</span><span className="mini-flask"><FlaskConical size={17} /></span></div><h2>Do meta para a mesa.</h2><p className="panel-intro">Um ponto de partida competitivo.<br />O seu jeito de jogar vem depois.</p><label className="field-label" htmlFor="archetype">ARQUÉTIPO ESCOLHIDO</label><div className="select-wrap"><select id="archetype" value={selected} onChange={e => selectArchetype(e.target.value)}>{meta.archetypes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select><ChevronDown size={16} /></div><span className="field-label preference-label">QUAL É O SEU OBJETIVO?</span><div className="mode-options" role="radiogroup" aria-label="Objetivo da lista">{modes.map(option => <label key={option.id} className={`mode-option ${mode === option.id ? "chosen" : ""}`}><input className="radio-indicator mode-radio" type="radio" name="deck-objective" value={option.id} checked={mode === option.id} onChange={() => selectMode(option.id)} /><span><strong>{option.title}</strong><small>{option.description}</small></span>{option.id === "consensus" && <Sparkles size={16} />}</label>)}</div><button className="generate-button" onClick={generate} disabled={busy || !selected}>{busy ? <Loader2 size={18} className="spin" /> : <Sparkles size={18} />}{busy ? "Analisando listas..." : "Gerar minha decklist"}{!busy && <ArrowRight size={18} />}</button>{busy && <p className="pending-request" role="status">Consultando listas. Você pode cancelar ou trocar de opção. <button onClick={cancelGeneration}>Cancelar consulta</button></p>}<p className="generation-note"><ShieldCheck size={13} /> Listas publicadas. Sem cartas inventadas.</p><div className="panel-footer"><span className="mini-info">i</span><p>A geração seleciona uma lista real de 60 cartas. A amostra reúne até 8 listas com melhores colocações no período.</p></div></aside>
           </div>
-        </> : <section className="saved-section"><span className="section-kicker">SUA COLEÇÃO</span><h1>Meus decks<span>.</span></h1><p>Suas listas ficam salvas somente neste navegador.</p>{storageReady && !saved.length ? <div className="empty-state"><Bookmark size={38} /><h2>Sua próxima ideia mora aqui.</h2><p>Gere uma lista e salve para ajustar antes da próxima partida.</p><button className="primary-button" onClick={() => setTab("builder")}>Explorar o meta <ArrowRight size={16} /></button></div> : <div className="saved-grid">{saved.map(item => <article className="saved-card" key={item.key}><span><Layers3 size={22} /></span><h2>{item.name}</h2><p>{countCards(item.cards)} cartas · Salvo em {formatDate(item.savedAt)}</p><div><button onClick={() => { setTab("builder"); setGenerated(item.generated); setCards(item.cards); setDeckName(item.name); setModified(true); setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth" }), 100); }}>Abrir lista <ArrowUpRight size={16} /></button><button aria-label={`Excluir ${item.name}`} onClick={() => persist(latest => latest.filter(d => d.key !== item.key))}><Trash2 size={16} /></button></div></article>)}</div>}</section>}
+        </> : <section className="saved-section"><span className="section-kicker">SUA COLEÇÃO</span><h1>Meus decks<span>.</span></h1><p>Suas listas ficam salvas somente neste navegador.</p>{storageReady && !saved.length && !storageError ? <div className="empty-state"><Bookmark size={38} /><h2>Sua próxima ideia mora aqui.</h2><p>Gere uma lista e salve para ajustar antes da próxima partida.</p><button className="primary-button" onClick={() => setTab("builder")}>Explorar o meta <ArrowRight size={16} /></button></div> : <div className="saved-grid">{saved.map(item => <article className="saved-card" key={item.key}><span><Layers3 size={22} /></span><h2>{item.name}</h2><p>{countCards(item.cards)} cartas · Salvo em {formatDate(item.savedAt)}</p><div><button onClick={() => { cancelGeneration(); setError(""); setTab("builder"); setGenerated(item.generated); setCards(item.cards); setDeckName(item.name); setModified(true); setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth" }), 100); }}>Abrir lista <ArrowUpRight size={16} /></button><button aria-label={`Excluir ${item.name}`} onClick={() => persist(latest => latest.filter(d => d.key !== item.key))}><Trash2 size={16} /></button></div></article>)}</div>}</section>}
 
-        {error && <div role="alert" className="error-message">{error}<button onClick={() => setError("")} aria-label="Fechar erro"><X size={16} /></button></div>}
+        {error && <div ref={errorRef} role="alert" className="error-message">{error}<button onClick={() => setError("")} aria-label="Fechar erro"><X size={16} /></button></div>}
         {generated && tab === "builder" && <section className="result-section" ref={resultRef}><div className="result-heading"><div><span className="section-kicker">SUA PRÓXIMA JOGADA</span><div className="deck-name"><input aria-label="Nome do deck" value={deckName} maxLength={100} onChange={e => setDeckName(e.target.value)} /><span className={issues.length ? "invalid-count" : "valid-count"}>{total}/60</span></div><p>{modified ? "Lista personalizada" : modes.find(m => m.id === generated.mode)?.title} · {generated.sampleSize} listas analisadas · {generated.uniqueLists} listas únicas</p></div><div className="view-toggle"><button className={view === "list" ? "active" : ""} onClick={() => setView("list")} aria-label="Visualizar lista"><List size={18} /></button><button className={view === "grid" ? "active" : ""} onClick={() => setView("grid")} aria-label="Visualizar cartas"><Grid2X2 size={18} /></button></div></div>
           <div className="source-banner"><Trophy size={19} /><div><strong>{generated.deck.player} · {generated.deck.place}º lugar</strong><span>{generated.deck.event} · {formatDate(generated.deck.date)}</span></div><a href={generated.deck.url} target="_blank" rel="noreferrer">Ver original <ArrowUpRight size={15} /></a></div>
           {generated.stale && <p className="stale-warning">O Limitless não retornou listas recentes nesta consulta. Exibindo snapshot de {formatDate(generated.fetchedAt)}; confira a fonte antes de competir.</p>}

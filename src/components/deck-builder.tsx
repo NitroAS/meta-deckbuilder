@@ -97,6 +97,19 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
     setCards(current => current.map(card => card.id === id ? { ...card, quantity: Math.max(0, Math.min(card.basicEnergy ? 60 : 4, card.quantity + delta)) } : card));
     setModified(true);
   }
+  async function generateAdapted(archetypeId: string, weights?: Record<string, number>) {
+    cancelGeneration();
+    const controller = new AbortController(); generationRef.current = controller;
+    setBusy(true); setError("");
+    try {
+      const data = await requestJson("/api/adapt", isGenerated, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archetypeId, ...(weights ? { weights } : {}) }), signal: controller.signal, timeout: 55000 });
+      if (controller.signal.aborted || generationRef.current !== controller) return;
+      if (!data.adaptation) throw new Error("O serviço retornou uma adaptação incompleta. Tente novamente.");
+      setGenerated(data); setCards(data.deck.cards); setDeckName(`${data.adaptation.archetypeName} adaptado`); setSelected(data.adaptation.archetypeId); setModified(false);
+      setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    } catch (error) { if (!controller.signal.aborted) throw error; }
+    finally { if (generationRef.current === controller) { generationRef.current = null; setBusy(false); } }
+  }
   function save() {
     if (!generated || issues.length) return;
     const item: Saved = { key: crypto.randomUUID(), name: deckName.trim() || "Meu deck", generated, cards, savedAt: new Date().toISOString() };
@@ -135,7 +148,7 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
 
           <section className="stats-strip" aria-label="Dados do meta"><div><span className="stat-icon"><BarChart3 size={20} /></span><p>Arquétipos no radar<strong>{meta.archetypes.length} <small>principais decks</small></strong></p></div><div><span className="stat-icon"><Trophy size={20} /></span><p>Base competitiva<strong>Últimos 30 dias</strong></p></div><div><span className="stat-icon"><ShieldCheck size={20} /></span><p>Formato de jogo<strong>Standard <small>· Masters</small></strong></p></div><a href={meta.source} target="_blank" rel="noreferrer"><span className={meta.stale ? "snapshot-dot" : "online-dot"} />{meta.stale ? "Snapshot de referência" : "Fonte: Limitless TCG"}<ArrowUpRight size={15} /></a></section>
 
-          <MetaAdapter meta={meta} busy={busy} onBusy={setBusy} onError={setError} onGenerated={data => { setGenerated(data); setCards(data.deck.cards); setDeckName(`${data.adaptation?.archetypeName ?? "Meu deck"} adaptado`); setSelected(data.adaptation?.archetypeId ?? selected); setModified(false); setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100); }} />
+          <MetaAdapter meta={meta} busy={busy} onGenerate={generateAdapted} onCancel={cancelGeneration} />
           <div className="builder-layout">
             <section className="meta-section"><div className="section-heading"><div><span className="section-kicker">01 / EXPLORE</span><h2>O que está em jogo<span> agora</span></h2><p>Escolha seu arquétipo e encontre seu próximo deck.</p></div><span className="small-tag">STANDARD</span></div>
               <div className="search-field"><Search size={17} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar um deck..." aria-label="Buscar um deck" maxLength={200} /><span>{visibleArchetypes.length}</span>{query && <button className="clear-search" onClick={() => setQuery("")} aria-label="Limpar busca"><X size={16} /></button>}</div>

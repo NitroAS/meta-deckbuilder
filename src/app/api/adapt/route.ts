@@ -1,6 +1,6 @@
 import { getDecks, getMeta } from "@/lib/data";
 import { getMatchups } from "@/lib/matchup-data";
-import { adaptDeck, normalizeField, recommendArchetypes } from "@/lib/meta-adaptation";
+import { adaptDeck, normalizeField, recommendArchetypes, supportedRecommendations } from "@/lib/meta-adaptation";
 import type { Adaptation } from "@/lib/adaptation-types";
 
 export const maxDuration = 60;
@@ -14,7 +14,8 @@ export async function POST(request: Request) {
   catch (e) { return Response.json({ error: e instanceof Error ? e.message : "Pesos inválidos." }, { status: 400 }); }
   const recommendations = recommendArchetypes(meta.archetypes, field, matchups);
   const automatic = body.archetypeId === "auto";
-  const eligible = automatic ? recommendations.filter(r => r.coverage >= 70) : recommendations.filter(r => r.id === body.archetypeId);
+  const supported = supportedRecommendations(recommendations);
+  const eligible = automatic ? supported : recommendations.filter(r => r.id === body.archetypeId);
   if (!eligible.length) return Response.json({ error: automatic ? "Confrontos insuficientes para escolher automaticamente. Escolha um arquétipo para adaptar." : "Escolha um arquétipo do ranking atual." }, { status: automatic ? 503 : 400 });
   // Try up to three well-supported candidates rather than select an empty deck.
   for (const candidate of eligible.slice(0, automatic ? 3 : 1)) {
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
       const { cards: _cards, ...base } = result.base;
       const adaptation: Adaptation = {
         archetypeId: candidate.id, archetypeName: candidate.name, automatic, field,
-        recommendations: recommendations.slice(0, 3), assessment: candidate,
+        recommendations: supported.slice(0, 3), assessment: candidate,
         changes: result.changes, retained: result.retained,
         warnings: [...result.warnings, ...(meta.stale ? ["Os pesos iniciais usam um snapshot do ranking; confira sua distribuição local."] : [])],
         base, baseCards: result.base.cards, matchupsFetchedAt: matchups.fetchedAt,

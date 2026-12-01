@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import snapshot from "../data/snapshot.json";
 import matchupSnapshot from "../data/matchups-snapshot.json";
 import adaptationFixture from "../data/adaptation-fixture.json";
-import { adaptDeck, normalizeField, recommendArchetypes } from "./meta-adaptation";
+import { adaptDeck, normalizeField, recommendArchetypes, supportedRecommendations } from "./meta-adaptation";
 import { countCards, validateDeck } from "./decks";
 import { parseMatchups, parseTournaments } from "./matchups";
 import type { Archetype, Deck } from "./types";
@@ -32,6 +32,14 @@ test("missing matchup data is visible and neutral, never fabricated as a win", (
   const result = recommendArchetypes(archetypes, normalizeField(archetypes), { ...data, records: [] });
   assert.ok(result.every(r => Math.abs(r.score - 50) < 1e-8 && r.coverage === 0));
   assert.ok(result[0].matchups.every(r => r.historical === null && r.matches === 0));
+});
+
+test("unsupported high scores never appear in the top recommendations", () => {
+  const ranking = recommendArchetypes(archetypes, normalizeField(archetypes), data);
+  const unsupported = { ...ranking[0], id: "unsupported", score: 99, coverage: 69 };
+  const result = supportedRecommendations([unsupported, ...ranking]);
+  assert.ok(!result.some(r => r.id === "unsupported"));
+  assert.ok(result.every(r => r.coverage >= 70));
 });
 
 test("matchups validate W/L/T and exclude unknown/no-show rows", () => {

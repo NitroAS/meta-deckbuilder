@@ -24,6 +24,8 @@ export function recommendArchetypes(archetypes: Archetype[], field: FieldWeight[
   }).sort((a, b) => b.score - a.score || b.coverage - a.coverage);
 }
 
+export const supportedRecommendations = (recommendations: Recommendation[]) => recommendations.filter(r => r.coverage >= 70);
+
 type Tech = { name: string; ids: string[]; targetIds: string[]; minimum: number; reason: string; source: string; prerequisite?: string; basicEnergyFloor?: number; conflicts?: string[] };
 const techs: Tech[] = [
   { name: "Dudunsparce ex", ids: ["JTG-121", "JTG-178", "ASC-164"], targetIds: ["339", "341"], minimum: 12,

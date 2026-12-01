@@ -29,7 +29,7 @@ export function recommendArchetypes(archetypes: Archetype[], field: FieldWeight[
 export const supportedRecommendations = (recommendations: Recommendation[]) => recommendations.filter(r => r.coverage >= 70);
 
 type Tech = { name: string; ids: string[]; targetIds: string[]; minimum: number; reason: string; source: string; prerequisite?: string; basicEnergyFloor?: number; conflicts?: string[] };
-const techs: Tech[] = [
+export const techs: Tech[] = [
   { name: "Dudunsparce ex", ids: ["JTG-121", "JTG-178", "ASC-164"], targetIds: ["339", "341"], minimum: 12,
     prerequisite: "Dunsparce", basicEnergyFloor: 3,
     reason: "Tenacious Tail causa 60 por Pokémon ex adversário em jogo: uma opção contra a mesa de Basic Box. Destructive Drill ignora efeitos no Ativo e pode atingir Crustle; exige três energias e preparação. Não garante o nocaute nem melhora estatística medida.", source: "https://limitlesstcg.com/cards/JTG/121" },

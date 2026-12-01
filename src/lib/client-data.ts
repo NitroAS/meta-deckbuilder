@@ -18,10 +18,14 @@ const finite = (value: unknown): value is number => typeof value === "number" &&
 const stringArray = (value: unknown) => Array.isArray(value) && value.every(v => typeof v === "string");
 const field = (value: unknown) => record(value) && strings(value, ["id", "name"]) && finite(value.weight) && value.weight >= 0;
 const recommendation = (value: unknown) => record(value) && strings(value, ["id", "name"]) && finite(value.score) && finite(value.coverage) && Array.isArray(value.matchups) && value.matchups.every(m => record(m) && field(m) && finite(m.matches) && m.matches >= 0 && (m.historical === null || finite(m.historical)) && finite(m.adjusted) && stringArray(m.sources));
+const cards = (value: unknown) => Array.isArray(value) && value.every(isCard);
+const synthesis = (value: unknown) => record(value) && ["tech", "rebuild"].includes(String(value.strategy)) && ["restructured", "teched", "unchanged"].includes(String(value.outcome)) && typeof value.novel === "boolean" && integer(value.changedCopies) && value.changedCopies >= 0 && value.changedCopies <= 60 && cards(value.preserved) &&
+  (value.structure === undefined || (record(value.structure) && isSource(value.structure.source) && cards(value.structure.pokemon) && cards(value.structure.energy) && Array.isArray(value.structure.reasons) && value.structure.reasons.every(r => record(r) && strings(r, ["name", "reason", "cardSource"]))));
 export function isAdaptation(value: unknown): value is Adaptation {
   return record(value) && strings(value, ["archetypeId", "archetypeName"]) && typeof value.automatic === "boolean" &&
     Array.isArray(value.field) && value.field.every(field) && Array.isArray(value.recommendations) && value.recommendations.every(recommendation) && recommendation(value.assessment) &&
-    Array.isArray(value.changes) && value.changes.every(c => record(c) && strings(c, ["name", "reason", "cardSource"]) && stringArray(c.targets) && Array.isArray(c.added) && c.added.every(isCard) && Array.isArray(c.removed) && c.removed.every(isCard) && isSource(c.source)) &&
+    (value.synthesis === undefined || synthesis(value.synthesis)) &&
+    Array.isArray(value.changes) && value.changes.every(c => record(c) && strings(c, ["name", "reason", "cardSource"]) && (c.kind === undefined || ["tech", "structure", "consistency"].includes(String(c.kind))) && stringArray(c.targets) && Array.isArray(c.added) && c.added.every(isCard) && Array.isArray(c.removed) && c.removed.every(isCard) && isSource(c.source)) &&
     Array.isArray(value.retained) && value.retained.every(c => record(c) && strings(c, ["name", "reason"])) && stringArray(value.warnings) &&
     isSource(value.base) && Array.isArray(value.baseCards) && value.baseCards.every(isCard) && date(value.matchupsFetchedAt) && typeof value.matchupsStale === "boolean" &&
     Array.isArray(value.events) && value.events.every(e => record(e) && strings(e, ["id", "name"]) && date(e.date));

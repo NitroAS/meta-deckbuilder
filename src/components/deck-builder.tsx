@@ -9,6 +9,7 @@ import { categories, countCards, exportDeck, validateDeck } from "@/lib/decks";
 import { addSaved, readSaved, savedDecksKey, updateSaved, type Saved } from "@/lib/saved-decks";
 import { isGenerated, isMeta, normalizeSearch, requestJson } from "@/lib/client-data";
 import type { Archetype, Card, Generated, Meta, Mode } from "@/lib/types";
+import type { BuildStrategy } from "@/lib/adaptation-types";
 
 const modes: { id: Mode; title: string; description: string }[] = [
   { id: "consensus", title: "Lista representativa", description: "Uma lista real com escolhas próximas às demais da amostra." },
@@ -36,7 +37,7 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
   const [notice, setNotice] = useState("");
   const [savedNotice, setSavedNotice] = useState(false);
   const [help, setHelp] = useState(false);
-  const [view, setView] = useState<"list" | "grid">("list");
+  const [view, setView] = useState<"list" | "grid">("grid");
   const [zoom, setZoom] = useState<Card | null>(null);
   const [deckName, setDeckName] = useState("");
   const iterations = useRef<Record<string, number>>({});
@@ -97,15 +98,16 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
   function adjust(id: string, delta: number) {
     setCards(current => current.map(card => card.id === id ? { ...card, quantity: Math.max(0, Math.min(card.basicEnergy ? 60 : 4, card.quantity + delta)) } : card));
   }
-  async function generateAdapted(archetypeId: string, weights?: Record<string, number>) {
+  async function generateAdapted(archetypeId: string, weights?: Record<string, number>, strategy: BuildStrategy = "rebuild") {
     cancelGeneration();
     const controller = new AbortController(); generationRef.current = controller;
     setBusy(true); setError("");
     try {
-      const data = await requestJson("/api/adapt", isGenerated, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archetypeId, ...(weights ? { weights } : {}) }), signal: controller.signal, timeout: 55000 });
+      const data = await requestJson("/api/adapt", isGenerated, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archetypeId, strategy, ...(weights ? { weights } : {}) }), signal: controller.signal, timeout: 55000 });
       if (controller.signal.aborted || generationRef.current !== controller) return;
       if (!data.adaptation) throw new Error("O serviço retornou uma adaptação incompleta. Tente novamente.");
       setGenerated(data); setCards(data.deck.cards); setDeckName(`${data.adaptation.archetypeName} adaptado`); setSelected(data.adaptation.archetypeId);
+      setView("grid");
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
     } catch (error) { if (!controller.signal.aborted) throw error; }
     finally { if (generationRef.current === controller) { generationRef.current = null; setBusy(false); } }
@@ -180,7 +182,7 @@ export function DeckBuilder({ initialMeta }: { initialMeta: Meta }) {
           {generated.stale && <p className="stale-warning">O Limitless não retornou listas recentes nesta consulta. Exibindo dados de referência de {formatDate(generated.fetchedAt)}; confira a fonte antes de competir.</p>}
           <div className="result-footer"><p><ShieldCheck size={16} />{issues.length ? "Ajuste a lista para exportar." : "Standard · 60 cartas · Básico, cópias e regras conferidos"}<small>Standard consultado nas últimas 24 h. Gere novamente para atualizar a verificação.</small></p><div className="result-actions"><button onClick={() => { setCards(generated.deck.cards); }} disabled={!modified}>Restaurar</button><button onClick={save} disabled={issues.length > 0}><Bookmark size={16} />Salvar no navegador</button><button onClick={download} disabled={issues.length > 0}><ArrowDownToLine size={16} />Baixar .txt</button><button className="primary-button" onClick={copy} disabled={issues.length > 0}><Copy size={16} />Copiar lista</button></div></div>
           <details className="export-guide"><summary>Como usar esta lista no Pokémon TCG Live?</summary><ol><li>Clique em <strong>Copiar lista</strong> para copiar as 60 cartas.</li><li>No Editor de Baralho do Pokémon TCG Live, crie um baralho e escolha <strong>Importar</strong> para usar o texto copiado.</li><li>Confira as cartas que faltam na sua coleção antes de jogar. Importar a lista não concede as cartas.</li></ol><p><strong>Baixar .txt</strong> guarda uma cópia: abra o arquivo e copie todo o texto quando quiser importar. <strong>Salvar no navegador</strong> guarda aqui, apenas neste navegador.</p></details>
-          {generated.adaptation && <><p className="adapt-caveat">As trocas do MetaLab não foram jogadas pelo autor da base nem têm taxa de vitória medida.</p><AdaptationReport adaptation={generated.adaptation} edited={modified} /></>}
+          {generated.adaptation && <><p className="adapt-caveat">As trocas do MetaLab não foram jogadas pelo autor da base nem têm taxa de vitória medida.</p><AdaptationReport adaptation={generated.adaptation} edited={modified} onPreview={setZoom} /></>}
           {issues.length > 0 && <div className="validation-errors" role="alert">{issues.map(issue => <p key={issue}>{issue}</p>)}</div>}
           <div className="list-guide"><h3>Entenda sua lista</h3><p>Um baralho completo precisa ter 60 cartas. Use + e − para ajustar; clique no nome ou na imagem para ampliar a carta.</p><p>Os nomes e as imagens vêm do Limitless em inglês, como no texto de exportação. A sigla e o número abaixo do nome identificam a coleção e a carta; use-os para encontrar a versão em português.</p></div>
           <div className={`deck-sections ${view}`}>{categories.map(category => <div className="deck-category" key={category.id}><h3><span className={`category-dot ${category.id}`} />{category.label}<span>{countCards(cards.filter(c => c.category === category.id))}</span></h3><div className="category-cards">{cards.filter(c => c.category === category.id).map(card => <div className={`deck-card-entry ${card.quantity === 0 ? "removed-card" : ""}`} key={card.id}>{view === "grid" && <button className="card-image-button" onClick={() => setZoom(card)} aria-label={`Ampliar ${card.name}`}><Image src={card.image || "/icon.svg"} alt={card.name} width={170} height={238} unoptimized /></button>}<button className="card-entry-name" onClick={() => setZoom(card)}><strong>{card.name}</strong><small>{card.set} {card.number}</small></button><div className="quantity-control"><button aria-label={`Remover uma ${card.name}`} disabled={card.quantity === 0} onClick={() => adjust(card.id, -1)}><Minus size={12} /></button><span>{card.quantity}</span><button aria-label={`Adicionar uma ${card.name}`} disabled={card.quantity >= (card.basicEnergy ? 60 : 4)} onClick={() => adjust(card.id, 1)}><Plus size={12} /></button></div></div>)}</div></div>)}</div>

@@ -5,7 +5,7 @@ const meta = await fetchMeta();
 const entries = [];
 for (let i = 0; i < meta.archetypes.length; i += 3) {
   entries.push(...await Promise.all(meta.archetypes.slice(i, i + 3).map(async a => {
-    const decks = await fetchDecks(a.id).catch(() => []);
+    const decks = await fetchDecks(a.id, AbortSignal.timeout(120000)).catch(() => []);
     console.log(a.name, decks.length, "listas");
     return [a.id, decks] as const;
   })));

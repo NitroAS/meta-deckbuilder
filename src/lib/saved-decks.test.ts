@@ -54,3 +54,11 @@ test("malformed nested saved data is reported without dropping or overwriting it
   assert.throws(() => addSaved(storage, item("new")), /inválida/);
   assert.equal(storage.getItem(), corrupt);
 });
+
+test("the same list saved under another objective retains its generation metadata", () => {
+  const storage = memoryStorage();
+  const consensus = item("consensus");
+  addSaved(storage, consensus);
+  addSaved(storage, { ...consensus, key: "competitive", generated: { ...consensus.generated, mode: "competitive" } });
+  assert.deepEqual(readSaved(storage).map(saved => saved.generated.mode), ["competitive", "consensus"]);
+});

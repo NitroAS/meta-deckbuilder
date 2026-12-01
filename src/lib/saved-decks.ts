@@ -22,7 +22,7 @@ export function updateSaved(storage: DeckStorage, update: (latest: Saved[]) => S
 export function addSaved(storage: DeckStorage, item: Saved): Saved[] {
   return updateSaved(storage, latest => {
     // Repeated clicks on the same unchanged list should not fill the collection.
-    if (latest.some(saved => saved.name === item.name && saved.generated.deck.id === item.generated.deck.id && JSON.stringify(saved.cards) === JSON.stringify(item.cards))) return latest;
+    if (latest.some(saved => saved.name === item.name && JSON.stringify(saved.generated) === JSON.stringify(item.generated) && JSON.stringify(saved.cards) === JSON.stringify(item.cards))) return latest;
     if (latest.length >= 50) throw new Error("Você já tem 50 decks salvos. Exclua uma lista antes de salvar outra.");
     return [item, ...latest];
   });

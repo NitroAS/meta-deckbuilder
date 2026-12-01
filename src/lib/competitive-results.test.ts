@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { selectSources } from "./limitless";
+import { parseResults, selectSources } from "./limitless";
 import type { Source } from "./types";
 
 const now = Date.parse("2026-12-01T12:00:00Z");
@@ -42,4 +42,23 @@ test("ties use the newest result and sampling excludes invalid, future and out-o
     result("zero-place", 0),
   ], now);
   assert.deepEqual(selected.map(s => [s.id, s.player]), [["shared", "Newer"], ["boundary", "Player"]]);
+});
+
+test("event calendar dates stay in UTC on servers ahead of or behind UTC", () => {
+  const previous = process.env.TZ;
+  try {
+    for (const timezone of ["Asia/Tokyo", "America/Los_Angeles"]) {
+      process.env.TZ = timezone;
+      const sources = parseResults(`<table class="data-table">
+        <tr><th class="sub-heading">2nd November 2026 - Regional</th></tr>
+        <tr><td><img class="format" alt="standard"></td><td>1st</td>
+        <td><a href="/players/1">Winner</a></td><td><a href="/decks/list/1">List</a></td></tr>
+      </table>`);
+      assert.equal(sources[0].date, "2026-11-02", timezone);
+      assert.equal(selectSources(sources, now).length, 1, timezone);
+    }
+  } finally {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  }
 });

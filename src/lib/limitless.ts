@@ -24,7 +24,7 @@ export function parseResults(html: string): Source[] {
       const text = clean(heading.text());
       const match = text.match(/^(.*?) - (.*)$/);
       event = match?.[2] ?? text;
-      const stamp = Date.parse((match?.[1] ?? "").replace(/(\d+)(st|nd|rd|th)/, "$1"));
+      const stamp = Date.parse((match?.[1] ?? "").replace(/(\d+)(st|nd|rd|th)/, "$1") + " UTC");
       date = Number.isFinite(stamp) ? new Date(stamp).toISOString().slice(0, 10) : "";
       return;
     }

@@ -15,10 +15,12 @@ export function recommendArchetypes(archetypes: Archetype[], field: FieldWeight[
     const matchups = field.map(opponent => {
       const rows = data.records.filter(r => r.from === a.id && r.to === opponent.id);
       const { wins, losses, ties } = rows.reduce((acc, r) => ({ wins: acc.wins + r.wins, losses: acc.losses + r.losses, ties: acc.ties + r.ties }), { wins: 0, losses: 0, ties: 0 });
-      const matches = wins + losses + ties;
-      return { ...opponent, matches, historical: matches ? (wins + ties / 3) / matches * 100 : null,
+      const outcomes = wins + losses + ties;
+      const matches = rows.reduce((n, r) => n + (r.games ?? r.wins + r.losses + r.ties), 0);
+      const historical = outcomes ? (wins + ties / 3) / outcomes * 100 : null;
+      return { ...opponent, matches, historical,
         // Twenty neutral prior games reduce small-sample overconfidence.
-        adjusted: (wins + ties / 3 + 10) / (matches + 20) * 100, sources: [...new Set(rows.flatMap(r => r.sources))] };
+        adjusted: ((historical ?? 50) / 100 * matches + 10) / (matches + 20) * 100, sources: [...new Set(rows.flatMap(r => r.sources))] };
     });
     return { id: a.id, name: a.name, score: matchups.reduce((n, r) => n + r.adjusted * r.weight / 100, 0), coverage: matchups.filter(r => r.matches >= 10).reduce((n, r) => n + r.weight, 0), matchups };
   }).sort((a, b) => b.score - a.score || b.coverage - a.coverage);

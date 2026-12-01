@@ -68,10 +68,14 @@ test("exact mirrors count paired games once, but same-family different variants 
     { id: "dragapult-ex", wins: 5, losses: 5, ties: 0 },
     { id: "dragapult-dudunsparce", wins: 6, losses: 4, ties: 2 },
   ] } }, "284", "source");
-  assert.equal(rows[0].wins + rows[0].losses + rows[0].ties, 5);
-  assert.equal(rows[1].wins + rows[1].losses + rows[1].ties, 12);
+  assert.equal(rows[0].wins + rows[0].losses + rows[0].ties, 10);
+  assert.equal(rows[0].games, 5);
+  assert.equal(rows[1].games, 12);
   const result = recommendArchetypes(archetypes, normalizeField(archetypes, { "284": 100 }), { ...data, records: [rows[0]] }).find(r => r.id === "284")!;
   assert.equal(result.coverage, 0); assert.equal(result.matchups[0].matches, 5);
+  const mixed = recommendArchetypes(archetypes, normalizeField(archetypes, { "284": 100 }), { ...data, records: rows }).find(r => r.id === "284")!;
+  assert.equal(mixed.matchups[0].matches, 17);
+  assert.ok(Math.abs(mixed.matchups[0].historical! - (11 + 2 / 3) / 22 * 100) < 1e-10);
 });
 
 test("a heavy Basic Box field can introduce the full Dunsparce line into a base without it", () => {
